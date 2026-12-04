@@ -1,10 +1,13 @@
 {
+  config,
+  inputs,
   pkgs,
   ...
 }:
 
 let
   hugepages = import ../../common/hugepages.nix (import ./hugepages-inputs.nix);
+  master-pkgs = inputs.nixpkgs-master.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 in
 {
   boot = {
@@ -73,10 +76,13 @@ in
       options firewire-ohci quirks=0x14
     '';
     extraModulePackages = [ ];
-    # kernelPackages = pkgs.linuxPackages_xanmod_latest;
-    # kernelPackages = pkgs.linuxPackages_6_18;
-    kernelPackages = pkgs.linuxPackages_7_2;
+    kernelPackages = pkgs.linuxPackages_7_3;
     zfs = {
+      package = master-pkgs.zfs;
+      # Build master's ZFS module for the selected stable kernel.
+      modulePackage =
+        (master-pkgs.linuxPackagesFor config.boot.kernelPackages.kernel)
+        .${config.boot.zfs.package.kernelModuleAttribute};
       forceImportRoot = false;
       extraPools = [
         "zpool"

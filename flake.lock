@@ -320,6 +320,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-master": {
+      "locked": {
+        "lastModified": 1796393521,
+        "narHash": "sha256-KyjAYE1x8g2qAH6q/dVhdbqIiEJWLgQWNd1c9WZ1VYk=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "21e1ed7ef9093da32b46f499495bd7235fcb26a1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "master",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs-npm-package": {
       "locked": {
         "lastModified": 1741010256,
@@ -417,6 +433,7 @@
         "musnix": "musnix",
         "nix-minecraft": "nix-minecraft",
         "nixpkgs": "nixpkgs_2",
+        "nixpkgs-master": "nixpkgs-master",
         "playit-nixos-module": "playit-nixos-module",
         "sops-nix": "sops-nix",
         "spotify-midi-control": "spotify-midi-control",
