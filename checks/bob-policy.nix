@@ -442,7 +442,7 @@ assert !(config.systemd.timers ? cache-latest-nixpkgs);
 assert cacheLatestNixpkgs.serviceConfig.DynamicUser;
 assert cacheLatestNixpkgs.serviceConfig.ProtectHome;
 assert cacheLatestNixpkgs.unitConfig.OnSuccess == "cache-latest-nixpkgs-upload.service";
-assert lib.hasSuffix " mongodb" cacheLatestNixpkgs.serviceConfig.ExecStart;
+assert lib.hasSuffix " mongodb gram rustup" cacheLatestNixpkgs.serviceConfig.ExecStart;
 assert cacheLatestNixpkgsUpload.serviceConfig.DynamicUser;
 assert cacheLatestNixpkgsUpload.serviceConfig.ProtectHome;
 assert cacheLatestNixpkgsUpload.after == [ "network-online.target" ];
