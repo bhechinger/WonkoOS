@@ -71,6 +71,9 @@ use disko's `destroy` mode for repair or reinstallation.
 
 ## Storage layout
 
+Deepthought uses Linux 7.3 with ZFS userspace tools and a matching kernel module
+from the locked `nixpkgs-master` input. Backup scripts use the same ZFS tools.
+
 The native-mount migration is complete. NixOS mounts `/` and `/nix` from ZFS
 datasets whose `mountpoint` property is `legacy`. OpenZFS mounts `/var`,
 `/var/lib/docker`, and `/home` natively. Do not repeat the migration commands

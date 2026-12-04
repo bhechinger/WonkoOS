@@ -15,6 +15,12 @@ let
   ];
 in
 assert
+  config.boot.zfs.package
+  == self.inputs.nixpkgs-master.legacyPackages.${pkgs.stdenv.hostPlatform.system}.zfs;
+assert config.boot.zfs.modulePackage.version == config.boot.zfs.package.version;
+assert config.boot.zfs.modulePackage.kernel == config.boot.kernelPackages.kernel;
+assert !config.boot.zfs.modulePackage.meta.broken;
+assert
   builtins.attrNames config.disko.devices.disk == [
     "os"
     "tank"

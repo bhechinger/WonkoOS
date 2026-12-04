@@ -12,7 +12,7 @@ let
   dump = "/run/restic-deepthought/postgresql.sql";
   cleanup = pkgs.writeShellApplication {
     name = "deepthought-restic-cleanup";
-    runtimeInputs = [ pkgs.zfs ];
+    runtimeInputs = [ config.boot.zfs.package ];
     text = ''
       zfs destroy ${snapshot} 2>/dev/null || true
       rm -f ${dump}
@@ -25,7 +25,7 @@ let
       config.services.postgresql.package
       pkgs.coreutils
       pkgs.util-linux
-      pkgs.zfs
+      config.boot.zfs.package
     ];
     text = ''
       ${lib.getExe cleanup}
