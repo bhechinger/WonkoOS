@@ -74,6 +74,7 @@ in
         ]);
     }))
     nix-weather
+    samba
   ];
 
   programs = {
