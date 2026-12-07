@@ -292,7 +292,7 @@
               make -C hosts/bob --no-print-directory -n build switch boot > bob
               grep -Fq 'nh os build -H bob --diff never .' bob
               grep -Fq 'nh os switch -H bob --diff never .' bob
-              grep -Fq './scripts/generate_hugepages_inputs.sh' bob
+              ! grep -Fq './scripts/generate_hugepages_inputs.sh' bob
 
               make -C hosts/deepthought --no-print-directory -n build-bob > bob-remote
               ! grep -Fq './scripts/generate_hugepages_inputs.sh' bob-remote
@@ -370,6 +370,7 @@
 
         bob-policy = import ./checks/bob-policy.nix { inherit self lib pkgs; };
         minecraft-wabba-weewa = import ./checks/minecraft-wabba-weewa.nix { inherit self lib pkgs; };
+        minecraft-deployments = import ./checks/minecraft-deployments.nix { inherit self lib pkgs; };
 
         formatting = pkgs.runCommand "formatting-check" { nativeBuildInputs = [ pkgs.nixfmt-tree ]; } ''
           cp -r ${self} source

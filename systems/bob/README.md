@@ -154,11 +154,25 @@ precedence over the pack's FTB defaults.
 `svc-router` accepts Simple Voice Chat UDP traffic on
 internal port `34934`, while its webhook API is loopback-only. Both routers
 run as dynamic, heavily sandboxed users. The game server is online-mode and
-whitelist-only; add a player from Bob with:
+whitelist-only. Manage the shared player list in `whitelistedPlayers` in
+[`minecraft.nix`](./services/minecraft.nix), then deploy each affected pack.
+Console additions are temporary: the deployed whitelist is reapplied on restart.
 
-```sh
-printf 'whitelist add PLAYER_NAME\n' > /run/minecraft/pwppp.stdin
-```
+Each `system.build.minecraftDeployments.<pack>` artifact includes its whitelist
+application and a snapshot of the shared Minecraft download page. The
+`deploy-<pack>` targets publish that page through the `minecraft-site` profile
+and restart the selected server, whose OS whitelist unit invokes the pack's
+`apply-whitelist` entry point. Rollback restores the selected generation's
+whitelist and page. Nginx, TLS, and pack URL routing remain in the OS; the page's
+version fields still follow each deployed pack through SSI.
+
+For the one-time migration, first run `make deploy-minecraft` to populate all
+three pack profiles and `minecraft-site`, then `make deploy-bob` to install the
+profile-based whitelist units and Nginx root. Subsequent whitelist and page
+updates need only pack deployment. Pre-migration pack generations lack these
+entry points and cannot be rollback targets. A rollback
+whose page cannot be activated restores the original pack profile and does not
+restart the server.
 
 Sierra's BIND server is authoritative for the internal `4amlunch.net` view.
 `opnsense-dns-sync.service` reconciles its complete static record set from
