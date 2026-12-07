@@ -152,8 +152,15 @@ stage-pwppp stage-gigglesomething stage-wabba-weewa: stage-%: build-%
 		nix copy --no-check-sigs --to ssh-ng://wonko@bob.4amlunch.net ./result-minecraft-$*; \
 	fi
 
+# Resolve web symlinks first: nix-env truncates unresolved store subpaths.
 deploy-pwppp deploy-gigglesomething deploy-wabba-weewa: deploy-%: stage-%
-	@new="$$(readlink -f result-minecraft-$*)"; \
+	@set -eu; \
+	new="$$(readlink -f result-minecraft-$*)"; \
+	web="$$(readlink -e "$$new/web")"; \
+	old_web="$$(ssh -F /home/wonko/.ssh/config -o ControlMaster=no -o ControlPath=none -T wonko@bob.4amlunch.net readlink -f /nix/var/nix/profiles/per-user/root/minecraft-site 2>/dev/null || :)"; \
+	if [ "$$web" != "$$old_web" ]; then \
+		ssh -F /home/wonko/.ssh/config -o ControlMaster=no -o ControlPath=none -T wonko@bob.4amlunch.net sudo nix-env --profile /nix/var/nix/profiles/per-user/root/minecraft-site --set "$$web"; \
+	fi; \
 	old="$$(ssh -F /home/wonko/.ssh/config -o ControlMaster=no -o ControlPath=none -T wonko@bob.4amlunch.net readlink -f /nix/var/nix/profiles/per-user/root/minecraft-$* 2>/dev/null || :)"; \
 	if [ "$$new" = "$$old" ]; then \
 		echo "$*: unchanged; skipping deploy"; \
@@ -163,7 +170,15 @@ deploy-pwppp deploy-gigglesomething deploy-wabba-weewa: deploy-%: stage-%
 	fi
 
 rollback-pwppp rollback-gigglesomething rollback-wabba-weewa: rollback-%:
-	ssh wonko@bob.4amlunch.net sudo nix-env --profile /nix/var/nix/profiles/per-user/root/minecraft-$* --rollback
+	@set -eu; \
+	old="$$(ssh wonko@bob.4amlunch.net readlink -f /nix/var/nix/profiles/per-user/root/minecraft-$*)"; \
+	ssh wonko@bob.4amlunch.net sudo nix-env --profile /nix/var/nix/profiles/per-user/root/minecraft-$* --rollback; \
+	if ! web="$$(ssh wonko@bob.4amlunch.net readlink -e /nix/var/nix/profiles/per-user/root/minecraft-$*/web)" || \
+	   ! ssh wonko@bob.4amlunch.net sudo nix-env --profile /nix/var/nix/profiles/per-user/root/minecraft-site --set "$$web"; then \
+		ssh wonko@bob.4amlunch.net sudo nix-env --profile /nix/var/nix/profiles/per-user/root/minecraft-$* --set "$$old"; \
+		echo 'Could not activate the rolled-back web page; restored the previous pack profile.' >&2; \
+		exit 1; \
+	fi; \
 	ssh wonko@bob.4amlunch.net sudo systemctl restart minecraft-server-$*.service
 else
 build-pwppp build-gigglesomething build-wabba-weewa stage-pwppp stage-gigglesomething stage-wabba-weewa deploy-pwppp deploy-gigglesomething deploy-wabba-weewa rollback-pwppp rollback-gigglesomething rollback-wabba-weewa:

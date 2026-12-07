@@ -15,7 +15,6 @@ let
   clientPackFileName = "${pack.name}-${packVersion}.zip";
   minecraftProfile = name: "/nix/var/nix/profiles/per-user/root/minecraft-${name}";
   minecraftDataDir = "/var/lib/minecraft/pwppp";
-  minecraftStdin = config.services.minecraft-servers.managementSystem.systemd-socket.stdinSocket.path "pwppp";
   gigglesomethingPackSource = ../minecraft/gigglesomething;
   gigglesomethingPack = builtins.fromTOML (
     builtins.readFile (gigglesomethingPackSource + "/pack.toml")
@@ -25,12 +24,10 @@ let
   pwpppVersionInfo = pkgs.writeText "pwppp-version.html" "Modpack ${packVersion} / Minecraft ${pack.versions.minecraft} / NeoForge ${pack.versions.neoforge}";
   gigglesomethingVersionInfo = pkgs.writeText "gigglesomething-version.html" "Modpack ${gigglesomethingPackVersion} / Minecraft ${gigglesomethingPack.versions.minecraft} / Forge ${gigglesomethingPack.versions.forge}";
   gigglesomethingDataDir = "/var/lib/minecraft/gigglesomething";
-  gigglesomethingStdin = config.services.minecraft-servers.managementSystem.systemd-socket.stdinSocket.path "gigglesomething";
   wabbaWeewaPackSource = ../minecraft/wabba-weewa;
   wabbaWeewaPack = builtins.fromTOML (builtins.readFile (wabbaWeewaPackSource + "/pack.toml"));
   wabbaWeewaProfile = minecraftProfile "wabba-weewa";
   wabbaWeewaDataDir = "/var/lib/minecraft/wabba-weewa";
-  wabbaWeewaStdin = config.services.minecraft-servers.managementSystem.systemd-socket.stdinSocket.path "wabba-weewa";
   wabbaWeewaClientPackFileName = "wabba-weewa-${wabbaWeewaPack.version}.zip";
   wabbaWeewaVersionInfo = pkgs.writeText "wabba-weewa-version.html" "Modpack ${wabbaWeewaPack.version} / Minecraft ${wabbaWeewaPack.versions.minecraft} / Forge ${wabbaWeewaPack.versions.forge}";
 
@@ -47,6 +44,23 @@ let
   whitelistIsValid = lib.all (
     name: builtins.isString name && builtins.match "[A-Za-z0-9_]{3,16}" name != null
   ) whitelistedPlayers;
+  whitelistApplication =
+    name:
+    assert whitelistIsValid;
+    pkgs.writeShellApplication {
+      name = "minecraft-whitelist-${name}";
+      runtimeInputs = [
+        pkgs.coreutils
+        pkgs.systemd
+      ];
+      text = ''
+        install -d -m 0770 -o minecraft -g minecraft ${config.services.minecraft-servers.dataDir}/${name}
+        install -m 0660 -o minecraft -g minecraft ${emptyWhitelistFile} ${config.services.minecraft-servers.dataDir}/${name}/whitelist.json
+        if systemctl is-active --quiet minecraft-server-${name}.service; then
+          printf %s ${lib.escapeShellArg whitelistCommands} > ${config.services.minecraft-servers.managementSystem.systemd-socket.stdinSocket.path name}
+        fi
+      '';
+    };
 
   serverPackage =
     (pkgs.minecraftServers."neoforge-${lib.replaceStrings [ "." ] [ "_" ] pack.versions.minecraft}-${
@@ -754,6 +768,8 @@ let
     test -e ${packCheck}
 
     mkdir -p "$out/site/packwiz"
+    ln -s ${lib.getExe (whitelistApplication "pwppp")} "$out/apply-whitelist"
+    ln -s ${minecraftSite} "$out/web"
     ln -s ${serverPackage} "$out/server"
     ln -s ${serverPack}/mods "$out/mods"
     cp -r ${packFiles}/config "$out/config"
@@ -772,6 +788,8 @@ let
     test -e ${gigglesomethingPackCheck}
 
     mkdir -p "$out/config/voicechat" "$out/world/serverconfig" "$out/site/packwiz"
+    ln -s ${lib.getExe (whitelistApplication "gigglesomething")} "$out/apply-whitelist"
+    ln -s ${minecraftSite} "$out/web"
     ln -s ${gigglesomethingServerPackage} "$out/server"
     ln -s ${gigglesomethingServerMods} "$out/mods"
     cp -r ${gigglesomethingPackFiles}/config/. "$out/config/"
@@ -790,6 +808,8 @@ let
     test -e ${wabbaWeewaPackCheck}
 
     mkdir -p "$out/site/packwiz"
+    ln -s ${lib.getExe (whitelistApplication "wabba-weewa")} "$out/apply-whitelist"
+    ln -s ${minecraftSite} "$out/web"
     ln -s ${wabbaWeewaServerPackage} "$out/server"
     ln -s ${wabbaWeewaServerMods} "$out/mods"
     cp -r ${wabbaWeewaPackFiles}/config "$out/config"
@@ -1019,7 +1039,7 @@ in
     };
 
     nginx.virtualHosts."minecraft.4amlunch.net" = {
-      root = minecraftSite;
+      root = minecraftProfile "site";
       onlySSL = true;
       useACMEHost = "4amlunch.net";
       extraConfig = ''
@@ -1185,17 +1205,7 @@ in
         description = "Apply the declarative pwppp Minecraft whitelist";
         after = [ "minecraft-server-pwppp.service" ];
         partOf = [ "minecraft-server-pwppp.service" ];
-        path = [
-          pkgs.coreutils
-          pkgs.systemd
-        ];
-        script = ''
-          install -d -m 0770 -o minecraft -g minecraft ${minecraftDataDir}
-          install -m 0660 -o minecraft -g minecraft ${emptyWhitelistFile} ${minecraftDataDir}/whitelist.json
-          if systemctl is-active --quiet minecraft-server-pwppp.service; then
-            printf %s ${lib.escapeShellArg whitelistCommands} > ${minecraftStdin}
-          fi
-        '';
+        script = "exec ${pwpppProfile}/apply-whitelist";
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
@@ -1205,17 +1215,7 @@ in
         description = "Apply the declarative gigglesomething Minecraft whitelist";
         after = [ "minecraft-server-gigglesomething.service" ];
         partOf = [ "minecraft-server-gigglesomething.service" ];
-        path = [
-          pkgs.coreutils
-          pkgs.systemd
-        ];
-        script = ''
-          install -d -m 0770 -o minecraft -g minecraft ${gigglesomethingDataDir}
-          install -m 0660 -o minecraft -g minecraft ${emptyWhitelistFile} ${gigglesomethingDataDir}/whitelist.json
-          if systemctl is-active --quiet minecraft-server-gigglesomething.service; then
-            printf %s ${lib.escapeShellArg whitelistCommands} > ${gigglesomethingStdin}
-          fi
-        '';
+        script = "exec ${gigglesomethingProfile}/apply-whitelist";
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
@@ -1225,17 +1225,7 @@ in
         description = "Apply the declarative wabba weewa Minecraft whitelist";
         after = [ "minecraft-server-wabba-weewa.service" ];
         partOf = [ "minecraft-server-wabba-weewa.service" ];
-        path = [
-          pkgs.coreutils
-          pkgs.systemd
-        ];
-        script = ''
-          install -d -m 0770 -o minecraft -g minecraft ${wabbaWeewaDataDir}
-          install -m 0660 -o minecraft -g minecraft ${emptyWhitelistFile} ${wabbaWeewaDataDir}/whitelist.json
-          if systemctl is-active --quiet minecraft-server-wabba-weewa.service; then
-            printf %s ${lib.escapeShellArg whitelistCommands} > ${wabbaWeewaStdin}
-          fi
-        '';
+        script = "exec ${wabbaWeewaProfile}/apply-whitelist";
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;

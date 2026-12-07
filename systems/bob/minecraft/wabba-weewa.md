@@ -25,6 +25,9 @@ The server uses the shared online-mode whitelist, its own ZFS dataset at
 Restic backups. Its backend is `127.0.0.13:25568`, and RCON is on port `25577`.
 
 From Deepthought, use `make deploy-wabba-weewa` for subsequent pack updates.
+This also publishes the shared download page and applies the whitelist carried
+by that pack generation. See [the migration procedure](../README.md) before the
+first deployment of this profile-based whitelist and web page layout.
 For first deployment, create `zpool/var/minecraft/wabba-weewa`, stage and set
 the `minecraft-wabba-weewa` profile, then deploy Bob's NixOS configuration.
 The server must start with the configured seed before any world is generated.
