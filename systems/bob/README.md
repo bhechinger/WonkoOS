@@ -136,6 +136,21 @@ database are included in Bob's hourly service snapshots.
 `wabba-weewa.4amlunch.net` to `127.0.0.13:25568`.
 [wabba weewa](./minecraft/wabba-weewa.md) uses the supplied Minecraft 1.20.1 /
 Forge 47.4.28 pack and seed `6086272851766572427`.
+
+PWPPP uses Xaero's map (`M`), waypoint list (`U`), and new waypoint (`N`, leaving
+`B` for backpacks). To free those map keys, Corpse's death-history shortcut is
+unbound, Shoulder Surfing's shoulder swap moves to `Home`, and Simple Voice Chat
+uses `End` to mute the microphone and `Insert` to disable voice chat.
+FTB Chunks' minimap, death waypoints, world markers, and general map sidebar
+button are disabled by default; use its **Claim Manager** inventory sidebar
+button to claim chunks, then Shift-left-click to force-load them
+(Shift-right-click to stop loading). Claim protection and loading limits
+are unchanged. Defaulted Hotkeys supplies the map bindings without shipping an
+`options.txt`. Existing instances keep saved bindings: reset the affected Xaero,
+Corpse, Shoulder Surfing, Simple Voice Chat, and FTB controls individually to
+use the new defaults. An existing `local/ftbchunks-client.snbt` also takes
+precedence over the pack's FTB defaults.
+
 `svc-router` accepts Simple Voice Chat UDP traffic on
 internal port `34934`, while its webhook API is loopback-only. Both routers
 run as dynamic, heavily sandboxed users. The game server is online-mode and

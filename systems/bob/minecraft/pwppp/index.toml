@@ -197,6 +197,10 @@ file = "config/curios-server.toml"
 hash = "3c34cf9f7918c6a9ec15b14a87aa4570a751c1688f8ac01cb2e9acfb9392a734"
 
 [[files]]
+file = "config/default-hotkeys.json"
+hash = "d79d595a5a26a397db3d66feb60de27b8d5339e90e51e3698f110816f886a8a5"
+
+[[files]]
 file = "config/dndecor-server.toml"
 hash = "712d07cd68e9abfea7d7be0f92ab355da6f21dc669d96c27e20b4352b0888132"
 
@@ -262,7 +266,7 @@ hash = "442d3c73c8d0c64a2445ef0c31b618db0034a2f452bf15751ec337287f34ef0c"
 
 [[files]]
 file = "config/ftbchunks-client.snbt"
-hash = "e2479550af5b739b78ed0003909f90400c79bb734f5d59742c56693deb688be6"
+hash = "68886671324f542149fffeb3f1868b24c40a9459d6889a79ee96463b8a9af19d"
 
 [[files]]
 file = "config/ftbchunks-world.snbt"
@@ -270,7 +274,7 @@ hash = "16a65e07524cac03fb9a8a722a4c6b27e5de968f4dc872502c24de5926aac405"
 
 [[files]]
 file = "config/ftblibrary-client.snbt"
-hash = "a00ef4429b669ec9d83a9e66bd3c80117676b5620b3e014f32e4de217e575007"
+hash = "d187f94ae875b5bad26ea44c86711e74a9f02f9f4dc18764648274acba4717c2"
 
 [[files]]
 file = "config/ftbteams-server.snbt"
@@ -939,6 +943,11 @@ metafile = true
 [[files]]
 file = "mods/curios.pw.toml"
 hash = "6b6683fd8ec53d10d4fbef3b3d53922a1aaa8ef4d2e4b52bb819dc451f5d6b3d"
+metafile = true
+
+[[files]]
+file = "mods/defaulted-hotkeys.pw.toml"
+hash = "75c7993afa4d4b30e0004b8f1be3cfd114ab0150c0207f407bab6e774eb855ca"
 metafile = true
 
 [[files]]
