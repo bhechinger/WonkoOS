@@ -14,6 +14,12 @@ The client keeps all supplied mods and shaders; client components are excluded
 from the dedicated server. The existing Species 3.5 structure repair is also
 applied to this server's copy of the mod.
 
+Book of Dragons and FAUNA Engine use pinned CurseForge CDN URLs because their
+files are excluded from CurseForge's API downloads. Their original SHA-1 hashes
+and CurseForge project/file IDs are retained for verification and client export.
+When updating either mod, keep its CDN URL synchronized with the file ID and
+filename, then run `make refresh-wabba-weewa`.
+
 The server uses the shared online-mode whitelist, its own ZFS dataset at
 `/var/lib/minecraft/wabba-weewa`, and the existing Minecraft snapshots and
 Restic backups. Its backend is `127.0.0.13:25568`, and RCON is on port `25577`.
