@@ -12,6 +12,22 @@
     "key": "key.keyboard.n"
   },
   {
+    "comment": "key.corpse.death_history",
+    "key": "key.keyboard.unknown"
+  },
+  {
+    "comment": "key.shouldersurfing.swap_shoulder",
+    "key": "key.keyboard.home"
+  },
+  {
+    "comment": "key.mute_microphone",
+    "key": "key.keyboard.end"
+  },
+  {
+    "comment": "key.disable_voice_chat",
+    "key": "key.keyboard.insert"
+  },
+  {
     "comment": "key.ftbchunks.map",
     "key": "key.keyboard.unknown"
   },

@@ -198,7 +198,7 @@ hash = "3c34cf9f7918c6a9ec15b14a87aa4570a751c1688f8ac01cb2e9acfb9392a734"
 
 [[files]]
 file = "config/default-hotkeys.json"
-hash = "3fe12fa8f0f722d3a3305ed552f3d60d9d71815bdc9bebaa0289b59b6b575178"
+hash = "d79d595a5a26a397db3d66feb60de27b8d5339e90e51e3698f110816f886a8a5"
 
 [[files]]
 file = "config/dndecor-server.toml"
