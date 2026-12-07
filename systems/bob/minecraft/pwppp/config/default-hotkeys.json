@@ -1,0 +1,38 @@
+[
+  {
+    "comment": "gui.xaero_open_map",
+    "key": "key.keyboard.m"
+  },
+  {
+    "comment": "gui.xaero_waypoints_key",
+    "key": "key.keyboard.u"
+  },
+  {
+    "comment": "gui.xaero_new_waypoint",
+    "key": "key.keyboard.n"
+  },
+  {
+    "comment": "key.ftbchunks.map",
+    "key": "key.keyboard.unknown"
+  },
+  {
+    "comment": "key.ftbchunks.toggle_minimap",
+    "key": "key.keyboard.unknown"
+  },
+  {
+    "comment": "key.ftbchunks.minimap.zoomIn",
+    "key": "key.keyboard.unknown"
+  },
+  {
+    "comment": "key.ftbchunks.minimap.zoomOut",
+    "key": "key.keyboard.unknown"
+  },
+  {
+    "comment": "key.ftbchunks.add_waypoint",
+    "key": "key.keyboard.unknown"
+  },
+  {
+    "comment": "key.ftbchunks.waypoint_manager",
+    "key": "key.keyboard.unknown"
+  }
+]

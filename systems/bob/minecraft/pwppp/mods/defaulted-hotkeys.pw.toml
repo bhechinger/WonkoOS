@@ -1,0 +1,13 @@
+name = "Defaulted Hotkeys"
+filename = "defaulted_hotkeys-2.1.1-1.21.8-neoforge.jar"
+side = "client"
+
+[download]
+hash-format = "sha1"
+hash = "40d94d49960ab6b8e5ce1bec1142e5be867d8ece"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 7379309
+project-id = 1158440
