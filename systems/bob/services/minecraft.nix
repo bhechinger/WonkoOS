@@ -222,7 +222,7 @@ let
     version = wabbaWeewaPack.version;
     src = wabbaWeewaPackSource;
     side = "server";
-    packHash = "sha256-m6mJbXYfTEii95YodHva3ys41V6se9bHQYN86uXz7Og=";
+    packHash = "sha256-plyMH5wv4LZptdDiMVxtJqdRW3Qe3z4peeJPDlWsH6s=";
   };
   # Species 3.5 ships one uncompressed structure that Minecraft expects as gzip.
   speciesServerMods =
