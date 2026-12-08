@@ -1,13 +1,13 @@
 name = "Create: Infinite Railways"
-filename = "create-infinite-railways-0.2.0.jar"
+filename = "create-infinite-railways-0.3.1.jar"
 side = "both"
 
 [download]
 hash-format = "sha1"
-hash = "093ea01ce7cfa199eb264a6003794e4a9e27f311"
-url = "https://edge.forgecdn.net/files/9101/403/create-infinite-railways-0.2.0.jar"
+hash = "45679e7dd7478ecace6ea399d2f5dc2f12311fa6"
+url = "https://edge.forgecdn.net/files/9778/453/create-infinite-railways-0.3.1.jar"
 
 [update]
 [update.curseforge]
-file-id = 9101403
+file-id = 9778453
 project-id = 1722212
