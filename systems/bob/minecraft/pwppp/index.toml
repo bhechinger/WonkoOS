@@ -1347,11 +1347,6 @@ hash = "80303b4d6acd243e1796b5debec43f53ee8b84b2bc84c4afe2af678680fd9cfe"
 metafile = true
 
 [[files]]
-file = "mods/create-industry.pw.toml"
-hash = "6cf57a4d0b0d2f7bc04196d22719ca676286d4c1d4435241b7fe9512313a7332"
-metafile = true
-
-[[files]]
 file = "mods/create-infinite-railways.pw.toml"
 hash = "a1ac9b5da0c0b6559da4811626ae2bf93d33f0ad85015ef8693afb522982613e"
 metafile = true
@@ -1909,6 +1904,11 @@ metafile = true
 [[files]]
 file = "mods/terrablender-neoforge.pw.toml"
 hash = "d77e4dc337b6090358c1ef01b0f99a8357e5279443e0e23e511de1be865c01c9"
+metafile = true
+
+[[files]]
+file = "mods/tfmg-community-edition.pw.toml"
+hash = "c33be0e4fdd4943c3efd699d9791dfb4b072979cc8b9fb8aa565a3ef5b1db507"
 metafile = true
 
 [[files]]

@@ -147,8 +147,10 @@ managed here. Player keybindings remain local to each client.
 
 PWPPP 1.1.16 adds the selected Create addons, animals, decorations, and structure
 mods from Create: Life in Motion 0.1, with their required libraries; Aeronautics
-is excluded. Vanilla Backport was already present, so the addition is its
-Farmer's Delight compatibility addon. Existing PWPPP configs are retained;
+is excluded. TFMG uses Community Edition 1.2.3a, as recommended by Bits 'n' Bobs;
+Bits 'n' Bobs 2.3.5 rejects upstream TFMG through 1.2.2. Vanilla Backport was
+already present, so the addition is its Farmer's Delight compatibility addon.
+Existing PWPPP configs are retained;
 only configs for new mods are imported. AmbientSounds, CreativeCore, YACL, and
 New Fog Backport are client-only. The latter is extracted from the pinned
 official Life in Motion archive, verified against its JAR hash, bundled in the
