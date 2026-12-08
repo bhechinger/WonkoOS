@@ -222,7 +222,7 @@ let
     version = packVersion;
     src = packSource;
     side = "server";
-    packHash = "sha256-XIVhkH/3MHRLtVd82pN8Qb8u6PKELB4ifj93x7UoJlI=";
+    packHash = "sha256-XKINIFXHMQ3Mqa4ChDf4o5jDncDDSKOdDOG20nL5FNo=";
   };
   gigglesomethingServerPack = pkgs.fetchPackwizModpack {
     pname = "gigglesomething-server";
@@ -296,6 +296,19 @@ let
     file-id = 8156977
     project-id = 923238
   '';
+  newFogMetadata = builtins.fromTOML (
+    builtins.readFile (packSource + "/mods/new-fog-backport.pw.toml")
+  );
+  # New Fog is distributed only as a bundled client JAR in Life in Motion.
+  newFogBackport = pkgs.runCommand newFogMetadata.filename { nativeBuildInputs = [ pkgs.unzip ]; } ''
+    unzip -p ${
+      pkgs.fetchurl {
+        url = "https://mediafilez.forgecdn.net/files/9948/159/Create-Life-in-Motion-0.1.zip";
+        hash = "sha256-Svek4nWenc2gqwvVNeK204QvmCbl3z2bkrL1fV8kezA=";
+      }
+    } 'overrides/mods/newfogbackport-0.2.0 (1).jar' > "$out"
+    printf '%s  %s\n' '${newFogMetadata.download.hash}' "$out" | sha256sum --check --status
+  '';
   clientPack =
     pkgs.runCommand clientPackFileName
       {
@@ -312,19 +325,21 @@ let
         cp ${clientOxidizedMetadata} mods/create-oxidized.pw.toml
         cp ${clientDesignDecorMetadata} mods/create-design-n-decor.pw.toml
         cp ${pwpppServerList} servers.dat
-        ${lib.getExe pkgs.python3} - ${serverPack}/mods <<'PY'
+        ${lib.getExe pkgs.python3} - ${serverPack}/mods ${newFogBackport} <<'PY'
         from pathlib import Path
         import shutil
         import sys
         import tomllib
 
-        server_mods = Path(sys.argv[1])
+        server_mods, new_fog = map(Path, sys.argv[1:])
         for metadata_path in Path("mods").glob("*.pw.toml"):
             with metadata_path.open("rb") as handle:
                 metadata = tomllib.load(handle)
             if "curseforge" not in metadata.get("update", {}):
                 shutil.copy2(
-                    server_mods / metadata["filename"],
+                    new_fog
+                    if metadata["name"] == "New Fog Backport"
+                    else server_mods / metadata["filename"],
                     Path("mods") / metadata["filename"],
                 )
         PY
@@ -476,6 +491,7 @@ let
       ${serverPack} \
       ${clientPack} \
       ${pwpppServerList} \
+      ${newFogBackport} \
       ${clientOxidizedMetadata} \
       ${clientDesignDecorMetadata} <<'PY'
     from collections import Counter
@@ -486,7 +502,7 @@ let
     import tomllib
     import zipfile
 
-    source, server, client, server_list, *override_paths = map(Path, sys.argv[1:])
+    source, server, client, server_list, new_fog, *override_paths = map(Path, sys.argv[1:])
 
 
     def load_toml(path):
@@ -515,6 +531,11 @@ let
 
     pack = load_toml(source / "pack.toml")
     index = load_toml(source / pack["index"]["file"])
+    new_fog_metadata = load_toml(source / "mods/new-fog-backport.pw.toml")
+    if new_fog_metadata["side"] != "client":
+        raise SystemExit("New Fog Backport must remain client-only")
+    if digest(new_fog, new_fog_metadata["download"]["hash-format"]) != new_fog_metadata["download"]["hash"]:
+        raise SystemExit("New Fog Backport hash mismatch")
     overrides = {load_toml(path)["name"]: load_toml(path) for path in override_paths}
     unused_overrides = set(overrides)
     server_expected = {}
@@ -614,7 +635,9 @@ let
         fail_set("client overrides", override_expected, override_actual)
         for archive_path in override_expected:
             source_path = (
-                server / archive_path.removeprefix("overrides/")
+                new_fog
+                if archive_path == f"overrides/mods/{new_fog_metadata['filename']}"
+                else server / archive_path.removeprefix("overrides/")
                 if archive_path in client_bundled_expected
                 else server_list
                 if archive_path == "overrides/servers.dat"
@@ -780,6 +803,7 @@ let
     cp ${pwpppServerPropertiesFile} "$out/server.properties"
     cp ${pwpppVersionInfo} "$out/site/version.html"
     cp ${clientPack} "$out/site/${clientPackFileName}"
+    cp ${newFogBackport} "$out/site/${newFogMetadata.filename}"
     ln -s ${clientPackFileName} "$out/site/pwppp.zip"
     cp -r ${packSource}/. "$out/site/packwiz/"
   '';

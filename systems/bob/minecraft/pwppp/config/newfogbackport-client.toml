@@ -1,0 +1,168 @@
+#New Fog Backport client settings.
+#Edit this file while the game is closed, then relaunch or reload the world.
+[general]
+	#Master toggle for the mod.
+	enabled = true
+	#Apply the custom fog distances to sky fog as well as terrain fog.
+	affectSkyFog = false
+	#Minimum allowed near/far fog distance in blocks.
+	# Default: 4.0
+	# Range: 0.0 ~ 512.0
+	minimumFogDistance = 4.0
+	#Caps how much thunder/darkness can pull the far fog distance inward.
+	# Default: 0.5
+	# Range: 0.0 ~ 1.0
+	maximumDarkness = 0.5
+	#Smooths visible fog distance changes while you move.
+	#Helps hide chunk-by-chunk shifts from render-distance and LOD handoff updates.
+	smoothFogMotion = true
+	#How quickly fog distance changes settle to their new target.
+	#Lower values are smoother and slower; higher values are snappier.
+	# Default: 0.18
+	# Range: 0.01 ~ 1.0
+	fogMotionSmoothing = 0.1804
+
+#Main atmospheric fog controls.
+#These are the settings you will likely tweak the most.
+[atmospheric]
+	#Enable the custom air/overworld style fog model.
+	enableAtmosphericFog = true
+	#Where environmental fog starts relative to render distance.
+	#Lower values make fog start closer to the camera.
+	# Default: 0.8
+	# Range: 0.0 ~ 2.0
+	environmentalStartScale = 0.8624
+	#Where environmental fog fully reaches relative to render distance.
+	# Default: 1.0
+	# Range: 0.05 ~ 4.0
+	environmentalEndScale = 1.0
+	#Where render-distance fog starts relative to view distance.
+	# Default: 0.88
+	# Range: 0.0 ~ 2.0
+	renderDistanceStartScale = 0.9216
+	#Multiplier for render-distance fog end.
+	# Default: 1.0
+	# Range: 0.01 ~ 4.0
+	renderDistanceEndScale = 1.0
+	#How quickly atmospheric fog builds up before it reaches full strength.
+	#Higher values make the haze feel denser while keeping the same far distance.
+	# Default: 0.92
+	# Range: 0.25 ~ 6.0
+	environmentalDensity = 0.9832000000000001
+	#How quickly render-distance fog builds up before the far cutoff.
+	#Higher values make distant terrain fade sooner without moving the far end inward.
+	# Default: 0.96
+	# Range: 0.25 ~ 6.0
+	renderDistanceDensity = 1.0232
+	#How quickly the sky fog blends in.
+	#Higher values make the horizon fill in sooner while preserving the sky fog end distance.
+	# Default: 0.9
+	# Range: 0.25 ~ 6.0
+	skyFogDensity = 0.8994
+	#Use a manual fog reference distance instead of the current render distance.
+	#Turn this on if higher render distance keeps pushing the fog farther away.
+	#When enabled, this manual distance is used directly and ignores Voxy far-distance stretching.
+	useFixedDistanceReference = true
+	#Base fog distance in blocks when the fixed reference setting is enabled.
+	#This keeps the scale-based fog controls stable even when render distance changes.
+	# Default: 192.0
+	# Range: 32.0 ~ 4096.0
+	fixedDistanceReference = 424.0
+	#Extra blocks of thin far haze beyond the manual fog distance.
+	#Increase this if the distant haze becomes too thick when you move the manual fog closer.
+	# Default: 320.0
+	# Range: 32.0 ~ 1024.0
+	fixedDistanceFarOffset = 768.0
+	#Multiplies the base distance used by the scale-based fog controls.
+	#Increase this if the fog reaches full strength too close to the camera.
+	# Default: 1.0
+	# Range: 0.1 ~ 16.0
+	distanceReferenceScale = 1.0
+	#Extra far-distance multiplier applied only when the Voxy mod is loaded.
+	#This stretches the far end of the fog without pushing the fog start as far away.
+	# Default: 2.0
+	# Range: 0.1 ~ 16.0
+	voxyDistanceScale = 1.0
+	#Use direct block distances instead of render-distance scaling.
+	#Turn this on if you want to push fog much closer to the player.
+	useAbsoluteDistanceControls = false
+	#Exact environmental fog start distance in blocks when absolute mode is enabled.
+	# Default: 8.0
+	# Range: -64.0 ~ 2048.0
+	absoluteEnvironmentalStart = 8.0
+	#Exact environmental fog end distance in blocks when absolute mode is enabled.
+	# Default: 48.0
+	# Range: 1.0 ~ 2048.0
+	absoluteEnvironmentalEnd = 48.0
+	#Exact render-distance fog start in blocks when absolute mode is enabled.
+	# Default: 12.0
+	# Range: -64.0 ~ 2048.0
+	absoluteRenderDistanceStart = 12.0
+	#Exact render-distance fog end in blocks when absolute mode is enabled.
+	# Default: 64.0
+	# Range: 1.0 ~ 2048.0
+	absoluteRenderDistanceEnd = 64.0
+	#Extra multiplier for sky fog distance.
+	# Default: 1.35
+	# Range: 0.1 ~ 4.0
+	skyEndScale = 1.3609
+	#Extra multiplier for cloud fog distance.
+	# Default: 1.0
+	# Range: 0.1 ~ 4.0
+	cloudsEndScale = 1.0
+
+#Weather-based fog and color changes.
+[weather]
+	#Thickens fog during rain.
+	enableRainBoost = true
+	#Thickens fog during thunderstorms.
+	enableThunderBoost = true
+	#How much rain pulls fog inward.
+	# Default: 0.2
+	# Range: 0.0 ~ 1.0
+	rainExtraDensity = 0.2
+	#How much thunder pulls fog inward.
+	# Default: 0.1
+	# Range: 0.0 ~ 1.0
+	thunderExtraDensity = 0.1
+	#How much rain darkens the fog color.
+	# Default: 0.12
+	# Range: 0.0 ~ 0.75
+	weatherDarkening = 0.12
+	#How much thunder darkens and compresses the visible distance.
+	# Default: 0.15
+	# Range: 0.0 ~ 1.0
+	thunderDarkness = 0.15
+
+#Override fog distances when inside fluids or powder snow.
+[fluids]
+	#Use this mod's water fog distances.
+	overrideWaterFog = true
+	#Use this mod's lava fog distances.
+	overrideLavaFog = true
+	#Use this mod's powder snow fog distances.
+	overridePowderSnowFog = true
+	#Water fog start distance in blocks.
+	# Default: -8.0
+	# Range: -64.0 ~ 512.0
+	waterFogStart = -8.0
+	#Water fog end distance in blocks.
+	# Default: 64.0
+	# Range: 1.0 ~ 512.0
+	waterFogEnd = 64.0
+	#Lava fog start distance in blocks.
+	# Default: 0.0
+	# Range: -64.0 ~ 512.0
+	lavaFogStart = 0.0
+	#Lava fog end distance in blocks.
+	# Default: 16.0
+	# Range: 1.0 ~ 512.0
+	lavaFogEnd = 16.0
+	#Powder snow fog start distance in blocks.
+	# Default: 0.0
+	# Range: -64.0 ~ 512.0
+	powderSnowFogStart = 0.0
+	#Powder snow fog end distance in blocks.
+	# Default: 12.0
+	# Range: 1.0 ~ 512.0
+	powderSnowFogEnd = 12.0
