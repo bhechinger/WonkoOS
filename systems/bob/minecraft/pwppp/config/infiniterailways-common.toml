@@ -164,7 +164,7 @@
 	#Free space beside the outer rails, in blocks. Sets the width of cuttings, tunnels, bridge decks and ballast.
 	# Default: 2
 	# Range: 0 ~ 9
-	trackSideMargin = 2
+	sideClearance = 2
 	#Extra width beyond the corridor where trees and plants are removed, in blocks.
 	# Default: 2
 	# Range: 0 ~ 8

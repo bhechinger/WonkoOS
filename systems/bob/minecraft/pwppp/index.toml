@@ -502,7 +502,7 @@ hash = "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
 
 [[files]]
 file = "config/infiniterailways-common.toml"
-hash = "381d365ab69d6c5835f77cdf39a0e31fe93ace1cb400a07e16645a9a6b46e529"
+hash = "dcd8b8d5c6097be377ebc77391f3a8e8a3654477096c4eff8e9e8c17641430be"
 
 [[files]]
 file = "config/inventorysorter-client.toml"
@@ -1348,7 +1348,7 @@ metafile = true
 
 [[files]]
 file = "mods/create-infinite-railways.pw.toml"
-hash = "a1ac9b5da0c0b6559da4811626ae2bf93d33f0ad85015ef8693afb522982613e"
+hash = "d59beb57e38179ddd82a9637d999e667f44261929d1fbca7d8850c7a9b03ece8"
 metafile = true
 
 [[files]]

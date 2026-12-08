@@ -156,6 +156,11 @@ New Fog Backport are client-only. Critters and Companions needs YACL on both sid
 official Life in Motion archive, verified against its JAR hash, bundled in the
 client ZIP, and served beside it for Packwiz clients.
 
+PWPPP 1.1.17 upgrades Infinite Railways to 0.3.1 and retains the two-block
+track-side clearance under its renamed `sideClearance` setting. Upstream
+[0.3 migration notes](https://www.curseforge.com/minecraft/mc-mods/create-infinite-railways/files/9732904)
+warn that saved 0.2 network plans are reset; built track remains.
+
 New terrain mods affect newly generated chunks; existing terrain is retained.
 Take a saved-world snapshot before deployment. Use FTB Chunks' **Claim Manager**
 inventory sidebar button to claim chunks, then Shift-left-click to force-load

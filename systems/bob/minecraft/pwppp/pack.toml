@@ -1,11 +1,11 @@
 name = "pwppp"
-version = "1.1.16"
+version = "1.1.17"
 pack-format = "packwiz:1.1.0"
 
 [index]
 file = "index.toml"
 hash-format = "sha256"
-hash = "a642a4ed572df70647cdf717f82b467803df25a949bb56d00bc487631ede61c7"
+hash = "1969d250c7830f83c49e99157ca40d825b316f769df8a144fdc5ce6dbbcbd216"
 
 [versions]
 minecraft = "1.21.1"
