@@ -1,0 +1,7 @@
+{
+  "schematic": "my_stations:stations/p_central_station",
+  "weight": 10,
+  "foundation_block": "minecraft:stone_bricks",
+  "biome_whitelist": [],
+  "biome_blacklist": []
+}

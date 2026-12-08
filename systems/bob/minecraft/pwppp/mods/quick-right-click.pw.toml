@@ -1,13 +1,13 @@
 name = "Quick Right-Click"
-filename = "quickrightclick-1.21.1-1.9.jar"
+filename = "quickrightclick-1.21.1-2.0.jar"
 side = "client"
 
 [download]
 hash-format = "sha1"
-hash = "53b48435a5af8d2c54137f83c0beba6b84321772"
+hash = "90bd3de62a50ecaf4824a35533e1bc2801de03a3"
 mode = "metadata:curseforge"
 
 [update]
 [update.curseforge]
-file-id = 8211817
+file-id = 9033199
 project-id = 880596

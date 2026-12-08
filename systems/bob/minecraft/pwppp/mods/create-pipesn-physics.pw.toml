@@ -1,13 +1,13 @@
 name = "Create: Pipes'n Physics"
-filename = "pipesnphysics-3.1.0.jar"
+filename = "pipesnphysics-3.2.1.jar"
 side = "both"
 
 [download]
 hash-format = "sha1"
-hash = "50837c06f685bacd466668a3bd57e943b262951a"
+hash = "bfcee82abd51ede6f7bf3e7705e166abb982a70f"
 mode = "metadata:curseforge"
 
 [update]
 [update.curseforge]
-file-id = 8665055
+file-id = 8849438
 project-id = 1526086
