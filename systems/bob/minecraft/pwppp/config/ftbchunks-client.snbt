@@ -138,69 +138,77 @@
 		# Default: true
 		entity_heads: true
 		entity_icon: {
-			"minecraft:armadillo": true
-			"minecraft:cod": false
-			"koopascritters:southern_patas_monkey": true
-			"koopascritters:oceanic_manta_ray": true
-			"koopascritters:marabou_stork": true
-			"minecraft:parrot": true
-			"minecraft:drowned": true
-			"koopascritters:headlight_beetle": true
-			"minecraft:bee": true
-			"minecraft:polar_bear": true
-			"minecraft:zombie": true
-			"blastfromthepast:snowdo": true
-			"koopascritters:agazzis_cichlid": true
-			"minecraft:pillager": true
-			"koopascritters:impalla": true
-			"minecraft:tropical_fish": false
-			"minecraft:donkey": true
-			"minecraft:zombified_piglin": true
-			"minecraft:shulker": true
-			"minecraft:cow": true
-			"minecraft:rabbit": true
-			"koopascritters:burrowing_owl": true
-			"koopascritters:bowmouth_guitarfish": true
-			"minecraft:creeper": true
-			"minecraft:cat": true
-			"minecraft:trader_llama": true
-			"koopascritters:cape_buffalo": true
-			"koopascritters:chacoan_peccary": true
-			"koopascritters:bonnet_head_shark": true
-			"minecraft:slime": true
-			"minecraft:enderman": true
-			"minecraft:spider": true
-			"minecraft:sheep": true
-			"koopascritters:fly_river_turtle": true
-			"minecraft:blaze": true
-			"minecraft:fox": true
+			"minecraft:witch": true
+			"minecraft:guardian": true
 			"minecraft:axolotl": true
 			"minecraft:zombie_villager": true
-			"koopascritters:yellow_eye_penguin": true
-			"koopascritters:goblin_shark": true
-			"minecraft:turtle": true
-			"minecraft:villager": true
-			"minecraft:witch": true
-			"minecraft:dolphin": true
-			"railways:conductor": true
-			"koopascritters:psychedelic_jelly": true
-			"minecraft:glow_squid": true
-			"koopascritters:roseate_spoonbill": true
-			"minecraft:wolf": true
-			"koopascritters:ocellate_river_ray": true
-			"minecraft:salmon": false
-			"minecraft:iron_golem": true
-			"minecraft:bat": true
-			"minecraft:horse": true
+			"minecraft:mooshroom": true
+			"minecraft:parrot": true
+			"minecraft:sheep": true
 			"minecraft:chicken": true
-			"minecraft:bogged": true
-			"koopascritters:yangtze_giant_softshell_turtle": true
-			"minecraft:squid": true
-			"minecraft:wandering_trader": true
-			"minecraft:pig": true
+			"minecraft:salmon": false
+			"koopascritters:bonnet_head_shark": true
 			"minecraft:goat": true
+			"koopascritters:southern_patas_monkey": true
+			"minecraft:dolphin": true
+			"minecraft:villager": true
+			"minecraft:enderman": true
+			"minecraft:blaze": true
+			"minecraft:pig": true
+			"koopascritters:yangtze_giant_softshell_turtle": true
+			"koopascritters:ocellate_river_ray": true
+			"koopascritters:marabou_stork": true
+			"minecraft:rabbit": true
+			"koopascritters:yellow_eye_penguin": true
+			"blastfromthepast:snowdo": true
+			"koopascritters:headlight_beetle": true
 			"minecraft:skeleton": true
+			"minecraft:squid": true
+			"minecraft:horse": true
+			"minecraft:shulker": true
+			"minecraft:fox": true
+			"minecraft:cave_spider": true
+			"minecraft:wandering_trader": true
+			"minecraft:cat": true
+			"minecraft:trader_llama": true
+			"minecraft:spider": true
+			"minecraft:phantom": true
+			"koopascritters:chacoan_peccary": true
+			"minecraft:bat": true
+			"minecraft:cow": true
+			"minecraft:slime": true
+			"koopascritters:impalla": true
+			"minecraft:bee": true
+			"koopascritters:roseate_spoonbill": true
+			"minecraft:pillager": true
+			"minecraft:tropical_fish": false
+			"koopascritters:cape_buffalo": true
+			"koopascritters:goblin_shark": true
+			"railways:conductor": true
+			"minecraft:drowned": true
 			"koopascritters:california_quail": true
+			"minecraft:zombified_piglin": true
+			"minecraft:wolf": true
+			"minecraft:armadillo": true
+			"blastfromthepast:psycho_bear": true
+			"minecraft:polar_bear": true
+			"blastfromthepast:speartooth": true
+			"minecraft:iron_golem": true
+			"minecraft:cod": false
+			"minecraft:zombie": true
+			"minecraft:turtle": true
+			"koopascritters:bowmouth_guitarfish": true
+			"minecraft:glow_squid": true
+			"minecraft:donkey": true
+			"minecraft:pufferfish": false
+			"koopascritters:fly_river_turtle": true
+			"koopascritters:oceanic_manta_ray": true
+			"koopascritters:agazzis_cichlid": true
+			"minecraft:elder_guardian": true
+			"koopascritters:burrowing_owl": true
+			"minecraft:bogged": true
+			"koopascritters:psychedelic_jelly": true
+			"minecraft:creeper": true
 		}
 		
 		# Minimap font scaling (values not a multiple of 0.5 may look bad)
@@ -305,7 +313,7 @@
 		
 		# Show waypoints on minimap
 		# Default: true
-		waypoints: false
+		waypoints: true
 		
 		# Zoom distance of the minimap
 		# Default: 1.0
@@ -320,11 +328,11 @@
 		
 		# Enables creation of death waypoints
 		# Default: true
-		death_waypoints: false
+		death_waypoints: true
 		
 		# Show waypoints in world
 		# Default: true
-		in_world_waypoints: false
+		in_world_waypoints: true
 		
 		# Minimum distance before waypoint dots start to fade
 		# Default: 1.0

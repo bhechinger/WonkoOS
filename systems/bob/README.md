@@ -137,19 +137,18 @@ database are included in Bob's hourly service snapshots.
 [wabba weewa](./minecraft/wabba-weewa.md) uses the supplied Minecraft 1.20.1 /
 Forge 47.4.28 pack and seed `6086272851766572427`.
 
-PWPPP uses Xaero's map (`M`), waypoint list (`U`), and new waypoint (`N`, leaving
-`B` for backpacks). To free those map keys, Corpse's death-history shortcut is
-unbound, Shoulder Surfing's shoulder swap moves to `Home`, and Simple Voice Chat
-uses `End` to mute the microphone and `Insert` to disable voice chat.
-FTB Chunks' minimap, death waypoints, world markers, and general map sidebar
-button are disabled by default; use its **Claim Manager** inventory sidebar
-button to claim chunks, then Shift-left-click to force-load them
-(Shift-right-click to stop loading). Claim protection and loading limits
-are unchanged. Defaulted Hotkeys supplies the map bindings without shipping an
-`options.txt`. Existing instances keep saved bindings: reset the affected Xaero,
-Corpse, Shoulder Surfing, Simple Voice Chat, and FTB controls individually to
-use the new defaults. An existing `local/ftbchunks-client.snbt` also takes
-precedence over the pack's FTB defaults.
+PWPPP 1.1.15 follows the active mods and exact versions from Deepthought's
+`pwppp+` Prism Launcher instance, using Minecraft 1.21.1 and NeoForge 21.1.256.
+Its configs take precedence over the previous pack, and its `my_stations`
+datapack is included. Prometheus Exporter remains server-only for monitoring;
+disabled mods, config backups, local player caches, credentials, and Chunky
+tasks are excluded. Server address, whitelist, RCON, and voice routing remain
+managed here. Player keybindings remain local to each client.
+
+New terrain mods affect newly generated chunks; existing terrain is retained.
+Take a saved-world snapshot before deployment. Use FTB Chunks' **Claim Manager**
+inventory sidebar button to claim chunks, then Shift-left-click to force-load
+them (Shift-right-click to stop loading).
 
 `svc-router` accepts Simple Voice Chat UDP traffic on
 internal port `34934`, while its webhook API is loopback-only. Both routers

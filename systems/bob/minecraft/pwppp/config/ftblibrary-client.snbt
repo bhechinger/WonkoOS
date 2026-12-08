@@ -14,8 +14,8 @@
 				y: 1
 			}
 			"ftbchunks:chunks": {
-				enabled: false
-				x: 1
+				enabled: true
+				x: 2
 				y: 1
 			}
 			"ftblibrary:toggle/night": {
@@ -35,12 +35,12 @@
 			}
 			"ftbchunks:claim_chunks": {
 				enabled: true
-				x: 2
+				x: 3
 				y: 1
 			}
 			"ftblibrary:config": {
 				enabled: true
-				x: 3
+				x: 4
 				y: 1
 			}
 			"ftblibrary:toggle/day": {
