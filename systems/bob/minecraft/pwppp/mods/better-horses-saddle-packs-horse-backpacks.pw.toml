@@ -1,0 +1,13 @@
+name = "Better Horses: Saddle Packs | Horse Backpacks | Inventory For Horses"
+filename = "saddle-packs.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "fb9b1095aa59031b49f4178947cd13e63549c7b2"
+url = "https://edge.forgecdn.net/files/7925/587/saddle-packs.jar"
+
+[update]
+[update.curseforge]
+file-id = 7925587
+project-id = 1510472

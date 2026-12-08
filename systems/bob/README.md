@@ -137,13 +137,24 @@ database are included in Bob's hourly service snapshots.
 [wabba weewa](./minecraft/wabba-weewa.md) uses the supplied Minecraft 1.20.1 /
 Forge 47.4.28 pack and seed `6086272851766572427`.
 
-PWPPP 1.1.15 follows the active mods and exact versions from Deepthought's
+PWPPP uses the active mods and exact versions from Deepthought's
 `pwppp+` Prism Launcher instance, using Minecraft 1.21.1 and NeoForge 21.1.256.
 Its configs take precedence over the previous pack, and its `my_stations`
 datapack is included. Prometheus Exporter remains server-only for monitoring;
 disabled mods, config backups, local player caches, credentials, and Chunky
 tasks are excluded. Server address, whitelist, RCON, and voice routing remain
 managed here. Player keybindings remain local to each client.
+
+PWPPP 1.1.16 adds the selected Create addons, animals, decorations, and structure
+mods from Create: Life in Motion 0.1, with their required libraries; Aeronautics
+is excluded. TFMG uses Community Edition 1.2.3a, as recommended by Bits 'n' Bobs;
+Bits 'n' Bobs 2.3.5 rejects upstream TFMG through 1.2.2. Vanilla Backport was
+already present, so the addition is its Farmer's Delight compatibility addon.
+Existing PWPPP configs are retained;
+only configs for new mods are imported. AmbientSounds, CreativeCore, and
+New Fog Backport are client-only. Critters and Companions needs YACL on both sides. The latter is extracted from the pinned
+official Life in Motion archive, verified against its JAR hash, bundled in the
+client ZIP, and served beside it for Packwiz clients.
 
 New terrain mods affect newly generated chunks; existing terrain is retained.
 Take a saved-world snapshot before deployment. Use FTB Chunks' **Claim Manager**

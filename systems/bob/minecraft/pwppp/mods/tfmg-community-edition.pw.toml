@@ -1,0 +1,13 @@
+name = "Create: TFMG Community Edition"
+filename = "tfmg-1.21.1-1.2.3a-community.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "6291f204c660cd40d256a7dfea432b506980c8e6"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8665896
+project-id = 1653026
