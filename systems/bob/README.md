@@ -161,6 +161,13 @@ track-side clearance under its renamed `sideClearance` setting. Upstream
 [0.3 migration notes](https://www.curseforge.com/minecraft/mc-mods/create-infinite-railways/files/9732904)
 warn that saved 0.2 network plans are reset; built track remains.
 
+PWPPP 1.1.18 adds Colorwheel, C2ME, Construction Wands Revived, Controlling,
+Crafting Tweaks, EMF, ETF, ImmediatelyFast, Immersive Paintings Blocks, Lithium,
+and Structory from Life in Motion 0.1, plus Balm and Searchables. Colorwheel,
+Controlling, EMF, ETF, ImmediatelyFast, and Searchables are client-only. Existing
+mod pins and configs are retained; only configs for the new mods are imported.
+C2ME is an alpha release; keep the saved-world snapshot for rollback.
+
 New terrain mods affect newly generated chunks; existing terrain is retained.
 Take a saved-world snapshot before deployment. Use FTB Chunks' **Claim Manager**
 inventory sidebar button to claim chunks, then Shift-left-click to force-load
