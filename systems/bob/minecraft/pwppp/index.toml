@@ -882,7 +882,7 @@ hash = "2a32c9c475cf26a41910a31dd68b83ebd0f5b2a14cb01c1fffa1fa8d1c010af0"
 
 [[files]]
 file = "config/streamsreflowing.properties"
-hash = "f32a0dd3f6031438ad0dd11ccc81f33ae52aed26196ac4c3da0b6725cffb5b51"
+hash = "1834be55e15e9e0e2b08bafc9c65d5cc7b7c4ca69ef5e5543e1e0c43b995a3bd"
 
 [[files]]
 file = "config/streamsreflowing/bank_features/GUIDE.md"
@@ -1010,11 +1010,11 @@ hash = "a50b4ca77d21ae105e68560c1af694125ea06360374c82e87f4da54b7ecfa51d"
 
 [[files]]
 file = "config/vanillabackport-client.toml"
-hash = "4b6f99955f574707a5d2e5b6bcfefd9c5391559c6a0e5ab1dc0bd36aeb93c03f"
+hash = "936539bab5dfaaf1a2da4fca3833c9fcb7a04d18bc752f8cc03cfc99899be13d"
 
 [[files]]
 file = "config/vanillabackport-common.toml"
-hash = "73f5360e138a282672d0f667e857a10cc1b052baff61c71d89a7454c747ed2e5"
+hash = "fe4c4ef0bcb5f73c682a2161a0fef6f8c52f60bc5455be0d43deb6463679b4d5"
 
 [[files]]
 file = "config/villagernames.json5"
@@ -1829,7 +1829,7 @@ metafile = true
 
 [[files]]
 file = "mods/platform.pw.toml"
-hash = "cf4f9fdb9d7cf582d1068fae6ca9bf7fe6d3f0f1dbb031627f339f73477d325c"
+hash = "529739eddc795f4dec97e0bbd1eda3f03112945e7686368e384dd8ea09d4e1d0"
 metafile = true
 
 [[files]]
@@ -1968,11 +1968,6 @@ hash = "a2681409a01e496281b21d383cb28043efc4425f7110d21dfd8b6362e258a817"
 metafile = true
 
 [[files]]
-file = "mods/still-life.pw.toml"
-hash = "4f4fb7806466d441de11be2508e54992ba251adb767c44e0ff981d37c1f1db16"
-metafile = true
-
-[[files]]
 file = "mods/storage-drawers.pw.toml"
 hash = "9f0cd1d096b591cb49077fbe4f95a1e24a93354cd9b4d77e74c49af2d29381cf"
 metafile = true
@@ -1984,7 +1979,7 @@ metafile = true
 
 [[files]]
 file = "mods/streams-reflowing.pw.toml"
-hash = "cd7d7941275feb5c70106ee619fb3451f5c3b123f8c78895e9192cd2a3908eaa"
+hash = "2bd241a4f2d4a98a63ab7be57f21eb959da3a2caafff250ff9dc6796bc84a9dd"
 metafile = true
 
 [[files]]
@@ -2029,7 +2024,7 @@ metafile = true
 
 [[files]]
 file = "mods/vanillabackport.pw.toml"
-hash = "2ed8143d74813a492685aa18210835862a6bd70789e6a0301ceb270174b51460"
+hash = "0cca3b8902efba386b8883fba95f87f336b2dd85a69bc9230cdd8c7eaae999f3"
 metafile = true
 
 [[files]]

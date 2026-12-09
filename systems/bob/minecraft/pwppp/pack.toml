@@ -1,12 +1,12 @@
 name = "pwppp"
-version = "1.1.18"
+version = "1.1.19"
 pack-format = "packwiz:1.1.0"
 
 [index]
 file = "index.toml"
 hash-format = "sha256"
-hash = "f3e467f393ecf18bd62cf9f931eff57e874791808e146445e6d0f77889d06eb5"
+hash = "23e214b26428840b0f92e626ecd6562d2a289b5fcde2258d0c7f4ce7c09fdf8b"
 
 [versions]
 minecraft = "1.21.1"
-neoforge = "21.1.256"
+neoforge = "21.1.262"
