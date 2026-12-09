@@ -175,9 +175,11 @@ PWPPP 1.1.19 removes Still Life and matches Life in Motion 0.1's Streams
 Reflowing 2.17.5, Vanilla Backport 1.2.2, required Platform 1.4.2, and NeoForge
 21.1.262. The upgraded mods use Life's matching config settings. Lithosphere
 remains at 1.8.2, and PWPPP's extra biome and structure mods remain, so terrain
-will still differ from Life in Motion. Worlds created with Still Life persist
-its biome mapping; test a copy before deployment and use a fresh world for the
-new generation. Do not reset the production world as part of a pack upgrade.
+will still differ from Life in Motion. Existing Still Life worlds cannot load
+without its biome registry (the saved Overworld settings retain those biome
+references). Deployment requires a separate world migration or a fresh world;
+the pack upgrade does not perform either operation. Preserve the existing world
+before changing generation.
 
 New terrain mods affect newly generated chunks; existing terrain is retained.
 Take a saved-world snapshot before deployment. Use FTB Chunks' **Claim Manager**
