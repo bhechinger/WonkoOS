@@ -105,6 +105,10 @@ file = "config/bits_n_bobs-server.toml"
 hash = "2db77d9be4160e314441c7bfa6d12458fbcf609100841c1da4472024c79cd5b0"
 
 [[files]]
+file = "config/c2me.toml"
+hash = "98dd352e97d1b82a07318471e9e4dafde11228b24457feb56624fac49dffa5d5"
+
+[[files]]
 file = "config/cccbridge/client.toml"
 hash = "0df418e007fa1f1fce7953ba69359ddf3c2d889476045e19236a76321235a4e2"
 
@@ -125,6 +129,10 @@ file = "config/collective/entity_names.json"
 hash = "bddeff5a95a00aaed5c3d2a37bc73d81a1a69a31377f251330aca1265be6945a"
 
 [[files]]
+file = "config/colorwheel-client.toml"
+hash = "53a5ca163195a69c27765a7cb62a510d8dd35c1e78273d60d98d487e18fc4226"
+
+[[files]]
 file = "config/comforts-common.toml"
 hash = "d1ff6e8f5aa2b77d6708b9d4a566d2de96e6f1ec594139742162b1dfdf92c476"
 
@@ -143,6 +151,14 @@ hash = "7ba770f3612ebf571a4f18191a3151f16f97102251475f2bbf63c6d0a6d4f12d"
 [[files]]
 file = "config/connector.json"
 hash = "67bee06b2b321ed25e0d4e9b5bac7ab76c8ae76442de6caf11f463ce2ae1ac5e"
+
+[[files]]
+file = "config/constructionwand-client.toml"
+hash = "d3c6b43edd4ec007ca2195b1dbe937d4b18c99c47de9946696ca79e31da814c0"
+
+[[files]]
+file = "config/constructionwand-server.toml"
+hash = "a40300073a196191db9383f161e2e77f39f635c967f79661d00e49eadfee1cf9"
 
 [[files]]
 file = "config/copycats-client.toml"
@@ -171,6 +187,10 @@ hash = "98abc386a142611a852bb7f7166777b195ecc35f0be48b2287d257efccbe004c"
 [[files]]
 file = "config/cosmeticarmorreworked-common.toml"
 hash = "d7922ae120ea9aab0b43eb76ed814ac69b567e8332539e224792be5335a4b650"
+
+[[files]]
+file = "config/craftingtweaks-common.toml"
+hash = "f8e26cfe44eb0e6d4d084b9a2af90f5028da034becee64b6ddfd50cdfd5c7fe1"
 
 [[files]]
 file = "config/create-client.toml"
@@ -365,6 +385,14 @@ file = "config/emi_loot_config.toml"
 hash = "aa53ee1c536ad64a934f638c2e7778b27077ef526df666fef0932d428ac7d163"
 
 [[files]]
+file = "config/entity_model_features.json"
+hash = "4d13dfd4a71e0f9b0e6f673233856185f10bc2465916d7e43ace4e3621334067"
+
+[[files]]
+file = "config/entity_texture_features.json"
+hash = "bd66edf9d1a72cd717bbe9b17b41ffd16963b089493e5ddae3d3ad69153105ba"
+
+[[files]]
 file = "config/entityculling.json"
 hash = "2bab6d5f04afef0776e86ae1009e9ca50965843d58db4e556acc0607e6dadc50"
 
@@ -439,6 +467,10 @@ hash = "26ac5810c9b5dc5c1968827357f0a58c58ac2b6f7b082630960228e16585062f"
 [[files]]
 file = "config/galosphere-common.toml"
 hash = "fdcd96a6fb785bd2744c47491617fcd3783f93920d60e4472aa03fbd47a02b2e"
+
+[[files]]
+file = "config/immediatelyfast.json"
+hash = "a6c9d147a51c9e432c5c74c00285cfc5ba8b6fa4a0c6686051a7168b158d0d7a"
 
 [[files]]
 file = "config/immersive_paintings/client_config.toml"
@@ -619,6 +651,10 @@ hash = "6af411644e22ede34383135509cb96b2a636d8ed45494b28976514a95537105e"
 [[files]]
 file = "config/libraryferret_1.properties"
 hash = "99d9575acb4f6e317299576ce10688620c488017b6f4d1c24b72c19401782993"
+
+[[files]]
+file = "config/lithium.properties"
+hash = "eaf82294f7aaee3e38e2a1a2a657d4292608f3534e6a3e95317e349efa2d28b8"
 
 [[files]]
 file = "config/lithostitched.json"
@@ -1172,6 +1208,11 @@ hash = "1b05fef3e281c8c9bdaa86a4e1b21ced7b363424df48c34a9494ec723c618d1f"
 metafile = true
 
 [[files]]
+file = "mods/balm.pw.toml"
+hash = "9aee12cd43dcf471f23d1dc7da556fbaadf3831fe6f699925a9d79915376b6a9"
+metafile = true
+
+[[files]]
 file = "mods/bellsandwhistles.pw.toml"
 hash = "84fd12a30b0fecc1df5c03b6ec1bcbd6263211e65e17f24075a54773af6bfaff"
 metafile = true
@@ -1189,6 +1230,11 @@ metafile = true
 [[files]]
 file = "mods/bftp.pw.toml"
 hash = "e14d0d7e63dd576a98f02b9c7f60ae7125f60dd0d729d1a82c5bce24ff8d2715"
+metafile = true
+
+[[files]]
+file = "mods/c2me.pw.toml"
+hash = "ad215cd8ecda2d49298edc6a4388948cdaeeb9b77cd9206f72c4f6f37d91558b"
 metafile = true
 
 [[files]]
@@ -1242,8 +1288,23 @@ hash = "d31432b52be0a51900d7249d048968173616bab905c1810e8000b40489e68dd4"
 metafile = true
 
 [[files]]
+file = "mods/colorwheel.pw.toml"
+hash = "eb7e71de54acb05420aa24ce7badf2aa340f9f1c8a5461220f22ff0100a0d991"
+metafile = true
+
+[[files]]
 file = "mods/comforts.pw.toml"
 hash = "b66c76dd9148686b0bccc5166839892b2442197504510bd9cca1306755a18ad1"
+metafile = true
+
+[[files]]
+file = "mods/construction-wands-revived.pw.toml"
+hash = "cee812e4fd2739fadae28e5d697c17b625da1ffcf943f4de7616f1cf596a31ff"
+metafile = true
+
+[[files]]
+file = "mods/controlling.pw.toml"
+hash = "616036c38fafbcaf00c0720d947ec39f571d885a014f0c81b5eeeb4193784e0e"
 metafile = true
 
 [[files]]
@@ -1269,6 +1330,11 @@ metafile = true
 [[files]]
 file = "mods/cosmetic-armor-reworked.pw.toml"
 hash = "b65ee01fec17228645121952de6dec75053b0b4c59a8c8036d6fa7829819f3f9"
+metafile = true
+
+[[files]]
+file = "mods/crafting-tweaks.pw.toml"
+hash = "9942062b933fc042f551ff9539c81ca37ef8e97eec7d35f7800805a9d285b956"
 metafile = true
 
 [[files]]
@@ -1497,6 +1563,16 @@ hash = "1bf40089f627ffd1b9f6a883cfe6f9c8741c7d8543a21dd188aeaf3181d073ce"
 metafile = true
 
 [[files]]
+file = "mods/entity-model-features.pw.toml"
+hash = "22185ae1ecd5e0540b49c1ce5cabd8011b0296e8fb4024b18a13ea1308fe6d75"
+metafile = true
+
+[[files]]
+file = "mods/entity-texture-features-fabric.pw.toml"
+hash = "f21ae0a73994e8531bb2a79e4809530e2759e4c79a3eea3d7781acf29e0b7230"
+metafile = true
+
+[[files]]
 file = "mods/entityculling.pw.toml"
 hash = "f17b239b9bbf7ba084f33d71699082f112ffdb77a3bd39af877c6a0da961ede1"
 metafile = true
@@ -1582,6 +1658,16 @@ hash = "3e7678d56426a61b7f67a2f6e8e50dc1d5c3b27a6a82a772990b3eec3ca8e150"
 metafile = true
 
 [[files]]
+file = "mods/immediatelyfast.pw.toml"
+hash = "87d5822fd5757378e66eb480206d9a5b20d6b26be6700afa8c2b08c5898ab80b"
+metafile = true
+
+[[files]]
+file = "mods/immersive-paintings-blocks.pw.toml"
+hash = "e8fd953c46b027dead3b4b0b02298d97b31b77ef1007b78fafc362c58330f439"
+metafile = true
+
+[[files]]
 file = "mods/immersive-paintings.pw.toml"
 hash = "33628426bbfebfa8b0d5abf0ccdec9632c877650b9c1be048277c6a59ea3b311"
 metafile = true
@@ -1644,6 +1730,11 @@ metafile = true
 [[files]]
 file = "mods/library-ferret-neoforge.pw.toml"
 hash = "b7d1f3f7ffa6294f2345cb3835a940ce91f837ea7b285e6b89c863a17a8d541f"
+metafile = true
+
+[[files]]
+file = "mods/lithium.pw.toml"
+hash = "fb6171c8f7ff0d83513b3f75ee5d7a98659559c427d79fb69eb0219639af8a37"
 metafile = true
 
 [[files]]
@@ -1792,6 +1883,11 @@ hash = "5d1a0fefc09545d23a75f37a7cd8b7dcf817a7a57fe28f1419b19be92476dcaa"
 metafile = true
 
 [[files]]
+file = "mods/searchables.pw.toml"
+hash = "b210b54498abff891f524a0ce32b7b81bfc88043604065bd4ece9e71c36427f4"
+metafile = true
+
+[[files]]
 file = "mods/selene.pw.toml"
 hash = "6741d44ca22aa760867e35817cd95df5c551032c7bac44387e49dedbf8e09e5d"
 metafile = true
@@ -1889,6 +1985,11 @@ metafile = true
 [[files]]
 file = "mods/streams-reflowing.pw.toml"
 hash = "cd7d7941275feb5c70106ee619fb3451f5c3b123f8c78895e9192cd2a3908eaa"
+metafile = true
+
+[[files]]
+file = "mods/structory.pw.toml"
+hash = "0f003670c8c7d85459db984497dd30a39c9c2aa3254e38665583f2666a18522a"
 metafile = true
 
 [[files]]
