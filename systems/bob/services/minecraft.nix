@@ -222,7 +222,7 @@ let
     version = packVersion;
     src = packSource;
     side = "server";
-    packHash = "sha256-DfHsyEHxK/+YXd5/H2QygPUeUvAZTf95vRYh6+6P6Q8=";
+    packHash = "sha256-eogsYu3+K9LfiUcEEpLo3sg84cytyvINmJDHUxli1mc=";
   };
   gigglesomethingServerPack = pkgs.fetchPackwizModpack {
     pname = "gigglesomething-server";

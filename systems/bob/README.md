@@ -166,7 +166,9 @@ Crafting Tweaks, EMF, ETF, ImmediatelyFast, Immersive Paintings Blocks, Lithium,
 and Structory from Life in Motion 0.1, plus Balm and Searchables. Colorwheel,
 Controlling, EMF, ETF, ImmediatelyFast, and Searchables are client-only. Existing
 mod pins and configs are retained; only configs for the new mods are imported.
-C2ME is an alpha release; keep the saved-world snapshot for rollback.
+Lithium's raycast optimization is disabled to preserve Pantographs and Wires'
+targeting of large and diagonal block hitboxes. C2ME is an alpha release; keep
+the saved-world snapshot for rollback.
 
 New terrain mods affect newly generated chunks; existing terrain is retained.
 Take a saved-world snapshot before deployment. Use FTB Chunks' **Claim Manager**
