@@ -137,8 +137,9 @@ database are included in Bob's hourly service snapshots.
 [wabba weewa](./minecraft/wabba-weewa.md) uses the supplied Minecraft 1.20.1 /
 Forge 47.4.28 pack and seed `6086272851766572427`.
 
-PWPPP uses the active mods and exact versions from Deepthought's
-`pwppp+` Prism Launcher instance, using Minecraft 1.21.1 and NeoForge 21.1.256.
+PWPPP is based on the active mods and configs from Deepthought's
+`pwppp+` Prism Launcher instance, with the versioned changes below. It uses
+Minecraft 1.21.1 and NeoForge 21.1.262.
 Its configs take precedence over the previous pack, and its `my_stations`
 datapack is included. Prometheus Exporter remains server-only for monitoring;
 disabled mods, config backups, local player caches, credentials, and Chunky
@@ -169,6 +170,14 @@ mod pins and configs are retained; only configs for the new mods are imported.
 Lithium's raycast optimization is disabled to preserve Pantographs and Wires'
 targeting of large and diagonal block hitboxes. C2ME is an alpha release; keep
 the saved-world snapshot for rollback.
+
+PWPPP 1.1.19 removes Still Life and matches Life in Motion 0.1's Streams
+Reflowing 2.17.5, Vanilla Backport 1.2.2, required Platform 1.4.2, and NeoForge
+21.1.262. The upgraded mods use Life's matching config settings. Lithosphere
+remains at 1.8.2, and PWPPP's extra biome and structure mods remain, so terrain
+will still differ from Life in Motion. Worlds created with Still Life persist
+its biome mapping; test a copy before deployment and use a fresh world for the
+new generation. Do not reset the production world as part of a pack upgrade.
 
 New terrain mods affect newly generated chunks; existing terrain is retained.
 Take a saved-world snapshot before deployment. Use FTB Chunks' **Claim Manager**
