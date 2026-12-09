@@ -106,7 +106,7 @@ hash = "2db77d9be4160e314441c7bfa6d12458fbcf609100841c1da4472024c79cd5b0"
 
 [[files]]
 file = "config/c2me.toml"
-hash = "b87c64c1eef85f9331c56c25f88f52c08266c198435414e7142b415444ccab3c"
+hash = "98dd352e97d1b82a07318471e9e4dafde11228b24457feb56624fac49dffa5d5"
 
 [[files]]
 file = "config/cccbridge/client.toml"
