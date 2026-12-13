@@ -64,6 +64,7 @@ in
     unstable-pkgs.gram
     unstable-pkgs.yaml-language-server
     unstable-pkgs.tombi
+    unstable-pkgs.bash-language-server
   ];
 
   programs = {
