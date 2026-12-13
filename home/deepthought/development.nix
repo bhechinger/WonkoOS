@@ -62,6 +62,8 @@ in
     skopeo
     circleci-cli
     unstable-pkgs.gram
+    unstable-pkgs.yaml-language-server
+    unstable-pkgs.tombi
   ];
 
   programs = {
