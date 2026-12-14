@@ -156,6 +156,7 @@ let
   ];
   longRunningUnits = [
     "atticd"
+    "avahi-daemon"
     "bind"
     "nginx"
     "cloudflared-tunnel"
@@ -164,7 +165,9 @@ let
     "loki"
     "matrix-synapse"
     "murmur"
+    "nfs-idmapd"
     "nfs-server"
+    "nfsdcld"
     "omnigraph"
     "paperless-consumer"
     "paperless-scheduler"
@@ -183,6 +186,7 @@ let
     "sonarr"
     "sshd"
     "svc-router"
+    "systemd-timesyncd"
     "tailscaled"
     "tandoor-recipes"
     "tempo"
