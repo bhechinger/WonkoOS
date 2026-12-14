@@ -10,7 +10,7 @@ let
     {
       uid,
       title,
-      severity,
+      severity ? null,
       duration,
       query,
       summary,
@@ -23,9 +23,11 @@ let
       noDataState = "KeepLast";
       execErrState = "Error";
       notification_settings = notificationSettings;
-      labels = labels // {
-        inherit severity;
-      };
+      labels =
+        labels
+        // lib.optionalAttrs (severity != null) {
+          inherit severity;
+        };
       annotations.summary = summary;
       data = [
         {
@@ -89,18 +91,21 @@ let
       held = threshold: minutes: ''
         (sum_over_time(((${measured}) >= bool ${toString threshold})[${toString minutes}m:1m]) >= bool ${toString minutes})
       '';
+      criticalState = held critical criticalMinutes;
+      warningState = held warning warningMinutes;
     in
     alert {
       inherit uid title;
-      # Use the highest tier sustained for its full window.
-      severity = "{{ if ge $$values.A.Value 2.0 }}critical{{ else }}warning{{ end }}";
+      # Keep both tier identities stable while only the higher active tier can fire.
       duration = "0s";
       query = ''
-        clamp_max(2 * ${held critical criticalMinutes} + ${held warning warningMinutes}, 2)
-        and (${measured})
+        (
+          label_replace(${criticalState}, "severity", "critical", "instance", ".+")
+          or label_replace(${warningState} * (1 - ${criticalState}), "severity", "warning", "instance", ".+")
+        ) and ignoring (severity) (${measured})
       '';
       summary = ''
-        ${title} has reached {{ if ge $values.A.Value 2.0 }}${toString critical}${unit} for ${toString criticalMinutes} minutes{{ else }}${toString warning}${unit} for ${toString warningMinutes} minutes{{ end }}.
+        ${title} has reached {{ if eq $labels.severity "critical" }}${toString critical}${unit} for ${toString criticalMinutes} minutes{{ else }}${toString warning}${unit} for ${toString warningMinutes} minutes{{ end }}.
       '';
     };
 
@@ -109,11 +114,12 @@ let
   collectorHealthy = collector: ''
     (${bobFresh}) and on (instance) (node_scrape_collector_success{job="node",instance="bob",collector="${collector}"} == 1)
   '';
-  # Look for both unsuccessful and missing samples over the same window.
-  unavailable = labels: selector: window: ''
+  # Three scrape intervals allow for brief gaps without Prometheus's longer instant-query lookback.
+  scrapeWindow = "45s";
+  unavailable = labels: selector: ''
     max by (${labels}) (
-      (max_over_time(${selector}[${window}]) == bool 0)
-      or absent_over_time(${selector}[${window}])
+      (last_over_time(${selector}[${scrapeWindow}]) == bool 0)
+      or absent_over_time(${selector}[${scrapeWindow}])
     )
   '';
   mountUsed = mount: ''
@@ -188,7 +194,7 @@ let
   monitoredServices = lib.concatMapStringsSep "|" (name: "${name}[.]service") longRunningUnits;
   monitoredServiceState = ''node_systemd_unit_state{job="node",instance="bob",state="active",name=~"${monitoredServices}"}'';
   missingServiceState = lib.concatMapStringsSep " or " (
-    name: "absent_over_time(${serviceState name}[5m])"
+    name: "absent_over_time(${serviceState name}[${scrapeWindow}])"
   ) longRunningUnits;
   missingRequiredCollector =
     lib.concatMapStringsSep " or "
@@ -211,8 +217,8 @@ in
     uid = "sierra-unreachable";
     title = "Sierra exporter unreachable";
     severity = "critical";
-    duration = "0s";
-    query = unavailable "instance" ''up{job="node",instance="sierra"}'' "5m";
+    duration = "5m";
+    query = unavailable "instance" ''up{job="node",instance="sierra"}'';
     summary = "Bob has lost contact with Sierra's node exporter.";
   })
   (alert {
@@ -236,9 +242,9 @@ in
     uid = "bob-zpool-unhealthy";
     title = "Bob ZFS pool is not online";
     severity = "critical";
-    duration = "0s";
+    duration = "2m";
     query = ''
-      (${unavailable "instance, zpool" zpoolOnline "2m"})
+      (${unavailable "instance, zpool" zpoolOnline})
       and on (instance) (${collectorHealthy "zfs"})
     '';
     summary = "Bob's zpool is out of the online state.";
@@ -249,7 +255,7 @@ in
     severity = "warning";
     duration = "3m";
     query = ''
-      (${unavailable "instance" backupEpoch "2m"}) and on (instance) (${bobFresh})
+      (${unavailable "instance" backupEpoch}) and on (instance) (${bobFresh})
     '';
     summary = "Bob's node exporter cannot see the Restic monitoring marker.";
   })
@@ -302,10 +308,10 @@ in
     uid = "bob-service-inactive";
     title = "Bob service is inactive";
     severity = "critical";
-    duration = "0s";
+    duration = "5m";
     query = ''
       max by (instance, name) (
-        (max_over_time(${monitoredServiceState}[5m]) == bool 0) or (${missingServiceState})
+        (last_over_time(${monitoredServiceState}[${scrapeWindow}]) == bool 0) or (${missingServiceState})
       )
       and on (instance) (${collectorHealthy "systemd"})
     '';
@@ -331,9 +337,9 @@ in
         uid = "minecraft-${instance}-scrape";
         title = "Minecraft metrics missing for ${instance}";
         severity = "warning";
-        duration = "0s";
+        duration = "5m";
         query = ''
-          (${unavailable "instance" ''up{job="minecraft",instance="${instance}"}'' "5m"})
+          (${unavailable "instance" ''up{job="minecraft",instance="${instance}"}''})
           * on () group_left() (${serviceState "minecraft-server-${instance}"} and on (instance) (${collectorHealthy "systemd"}))
         '';
         summary = "The ${instance} Minecraft service is active, but its metrics are unavailable.";
