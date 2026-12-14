@@ -358,6 +358,7 @@ assert !grafana.settings.smtp.skip_verify;
 assert config.sops.secrets.grafana-smtp-password.owner == "grafana";
 assert lib.elem "protonmail-bridge.service" config.systemd.services.grafana.after;
 assert lib.all (rule: builtins.match "[A-Za-z0-9_-]{1,40}" rule.uid != null) grafanaRules;
+assert lib.all (rule: rule.notification_settings.receiver == "Bob email") grafanaRules;
 assert lib.all (uid: lib.any (rule: rule.uid == uid) grafanaRules) [
   "sierra-unreachable"
   "bob-node-metrics-missing"

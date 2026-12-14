@@ -40,7 +40,25 @@ let
       mv -T -- "$tmp" "$target"
     '';
   };
-  rules = import ./grafana-alert-rules.nix { inherit lib backupJobs textfileDirectory; };
+  contactPoint = "Bob email";
+  notificationSettings = {
+    receiver = contactPoint;
+    group_by = [
+      "instance"
+      "datasource_uid"
+    ];
+    group_wait = "1m";
+    group_interval = "10m";
+    repeat_interval = "12h";
+  };
+  rules = import ./grafana-alert-rules.nix {
+    inherit
+      lib
+      backupJobs
+      textfileDirectory
+      notificationSettings
+      ;
+  };
 in
 {
   sops.secrets = {
@@ -79,37 +97,13 @@ in
       contactPoints.settings.contactPoints = [
         {
           orgId = 1;
-          name = "Bob email";
+          name = contactPoint;
           receivers = [
             {
               uid = "bob-email";
               type = "email";
               disableResolveMessage = false;
               settings.addresses = "$GRAFANA_ALERT_EMAIL";
-            }
-          ];
-        }
-      ];
-      policies.settings.policies = [
-        {
-          orgId = 1;
-          receiver = "Bob email";
-          group_by = [ "instance" ];
-          group_wait = "1m";
-          group_interval = "10m";
-          repeat_interval = "12h";
-          routes = [
-            {
-              receiver = "Bob email";
-              object_matchers = [
-                [
-                  "alertname"
-                  "="
-                  "DatasourceError"
-                ]
-              ];
-              group_by = [ "datasource_uid" ];
-              group_wait = "5m";
             }
           ];
         }
@@ -134,7 +128,7 @@ in
             serviceConfig = {
               # A metrics write failure must not change the result of the backup.
               ExecStartPost = "-${lib.getExe recordBackup} ${backup.name}";
-              ReadWritePaths = [ textfileDirectory ];
+              ReadWritePaths = [ "-${textfileDirectory}" ];
             };
           }
         ) backupJobs

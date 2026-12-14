@@ -2,6 +2,7 @@
   lib,
   backupJobs,
   textfileDirectory,
+  notificationSettings,
 }:
 
 let
@@ -21,6 +22,7 @@ let
       for = duration;
       noDataState = "KeepLast";
       execErrState = "Error";
+      notification_settings = notificationSettings;
       labels = labels // {
         inherit severity;
       };
@@ -106,6 +108,9 @@ let
 
   nodeUp = ''up{job="node",instance="bob"}'';
   bobFresh = "${nodeUp} == 1 and (time() - timestamp(${nodeUp}) < 60)";
+  collectorHealthy = collector: ''
+    (${bobFresh}) and on (instance) (node_scrape_collector_success{job="node",instance="bob",collector="${collector}"} == 1)
+  '';
   # Look for both unsuccessful and missing samples over the same window.
   unavailable = labels: selector: window: ''
     max by (${labels}) (
@@ -145,26 +150,36 @@ let
     "bind"
     "nginx"
     "cloudflared-tunnel"
+    "jackett"
     "jellyfin"
     "loki"
     "matrix-synapse"
     "murmur"
+    "nfs-server"
     "omnigraph"
     "paperless-consumer"
     "paperless-scheduler"
     "paperless-task-queue"
     "paperless-web"
+    "phpfpm-rutorrent"
     "playit"
     "plex"
+    "postfix"
     "postgresql"
     "protonmail-bridge"
     "redis-paperless"
     "restic-b2-gateway"
     "restic-gateway"
+    "rtorrent"
+    "sonarr"
+    "sshd"
     "svc-router"
+    "tailscaled"
     "tandoor-recipes"
     "tempo"
     "unifi"
+    "zerotierone"
+    "zfs-zed"
     "mc-router"
     "minecraft-server-pwppp"
     "minecraft-server-gigglesomething"
@@ -208,7 +223,7 @@ in
     duration = "0s";
     query = ''
       (${unavailable "instance, zpool" zpoolOnline "2m"})
-      and on (instance) (${bobFresh})
+      and on (instance) (${collectorHealthy "zfs"})
     '';
     summary = "Bob's zpool is out of the online state.";
   })
@@ -218,7 +233,7 @@ in
     severity = "warning";
     duration = "3m";
     query = ''
-      absent_over_time(${backupEpoch}[2m]) and on (instance) (${bobFresh})
+      (${unavailable "instance" backupEpoch "2m"}) and on (instance) (${bobFresh})
     '';
     summary = "Bob's node exporter cannot see the Restic monitoring marker.";
   })
@@ -274,7 +289,7 @@ in
     duration = "0s";
     query = ''
       (${unavailable "instance, name" (serviceState name) "5m"})
-      and on (instance) (${bobFresh})
+      and on (instance) (${collectorHealthy "systemd"})
     '';
     summary = "The continuously running ${name}.service on Bob is inactive or missing.";
   }
@@ -290,7 +305,7 @@ in
         duration = "0s";
         query = ''
           (${unavailable "instance" ''up{job="minecraft",instance="${instance}"}'' "5m"})
-          and on () (${serviceState "minecraft-server-${instance}"} == 1 and on (instance) (${bobFresh}))
+          * on () group_left() (${serviceState "minecraft-server-${instance}"} and on (instance) (${collectorHealthy "systemd"}))
         '';
         summary = "The ${instance} Minecraft service is active, but its metrics are unavailable.";
       }
