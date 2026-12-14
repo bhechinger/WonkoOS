@@ -40,10 +40,11 @@ hostname.
 
 Grafana sends alerts through that same Bridge on `127.0.0.1:1025` with
 mandatory STARTTLS. Grafana reads the Bridge certificate as a systemd
-credential. The Bridge login and the alert recipient are in
-`secrets/grafana-smtp.sops`. Update the encrypted login if the Bridge resets
-its generated credentials. Use Grafana's **Bob email** contact point to test
-delivery after a change.
+credential from `services/proton-bridge-ca.pem`. The Bridge login and the
+alert recipient are in `secrets/grafana-smtp.sops`. If the Bridge resets its
+generated credentials or certificate, update the encrypted login or the pinned
+public certificate accordingly. Use Grafana's **Bob email** contact point to
+test delivery after a change.
 
 `services/grafana-alert-rules.nix` defines the email rules and their hold
 times. The thresholds cover reachability, service and collector health,

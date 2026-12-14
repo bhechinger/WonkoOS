@@ -19,7 +19,7 @@ let
       inherit uid title;
       condition = "B";
       for = duration;
-      noDataState = "OK";
+      noDataState = "KeepLast";
       execErrState = "Error";
       labels = labels // {
         inherit severity;
@@ -76,31 +76,42 @@ let
       unit ? "%",
       when ? "",
     }:
+    let
+      measured =
+        if when == "" then
+          metric
+        else
+          ''
+            ((${metric}) and on (instance) (${when})) or (${metric}) * 0
+          '';
+    in
     [
       (alert {
         uid = "${uid}-warning";
         title = "${title} warning";
         severity = "warning";
         duration = warningFor;
-        query = "( (${metric}) >= bool ${toString warning} ) * ( (${metric}) < bool ${toString critical} ) ${when}";
-        summary = "${title} is at least ${toString warning}${unit} and below ${toString critical}${unit}.";
+        query = "(${measured}) >= bool ${toString warning}";
+        summary = "${title} is at least ${toString warning}${unit}.";
       })
       (alert {
         uid = "${uid}-critical";
         title = "${title} critical";
         severity = "critical";
         duration = criticalFor;
-        query = "( (${metric}) >= bool ${toString critical} ) ${when}";
+        query = "(${measured}) >= bool ${toString critical}";
         summary = "${title} is at least ${toString critical}${unit}.";
       })
     ];
 
-  boolAbsent = selector: "absent_over_time(${selector}[2m])";
   nodeUp = ''up{job="node",instance="bob"}'';
   bobFresh = "${nodeUp} == 1 and (time() - timestamp(${nodeUp}) < 60)";
-  # Include an expected target even if its series disappears entirely.
-  scrapeFailed = selector: ''
-    max by (instance) (((${selector}) == bool 0) or ${boolAbsent selector})
+  # Look for both unsuccessful and missing samples over the same window.
+  unavailable = labels: selector: window: ''
+    max by (${labels}) (
+      (max_over_time(${selector}[${window}]) == bool 0)
+      or absent_over_time(${selector}[${window}])
+    )
   '';
   mountUsed = mount: ''
     100 * (1 - node_filesystem_avail_bytes{job="node",${mount},fstype!="rootfs"}
@@ -110,6 +121,7 @@ let
     100 * (1 - avg by (instance, job) (rate(node_cpu_seconds_total{job="node",mode="idle"}[5m])))
   '';
   cpuPressure = ''rate(node_pressure_cpu_waiting_seconds_total{job="node"}[5m])'';
+  memoryPressure = ''rate(node_pressure_memory_waiting_seconds_total{job="node"}[5m])'';
   pressureQueries = [
     {
       resource = "CPU";
@@ -117,7 +129,7 @@ let
     }
     {
       resource = "Memory";
-      query = ''rate(node_pressure_memory_waiting_seconds_total{job="node"}[5m])'';
+      query = memoryPressure;
     }
     {
       resource = "I/O";
@@ -129,9 +141,30 @@ let
     }
   ];
   longRunningUnits = [
+    "atticd"
+    "bind"
     "nginx"
     "cloudflared-tunnel"
+    "jellyfin"
+    "loki"
+    "matrix-synapse"
+    "murmur"
+    "omnigraph"
+    "paperless-consumer"
+    "paperless-scheduler"
+    "paperless-task-queue"
+    "paperless-web"
+    "playit"
+    "plex"
     "postgresql"
+    "protonmail-bridge"
+    "redis-paperless"
+    "restic-b2-gateway"
+    "restic-gateway"
+    "svc-router"
+    "tandoor-recipes"
+    "tempo"
+    "unifi"
     "mc-router"
     "minecraft-server-pwppp"
     "minecraft-server-gigglesomething"
@@ -140,14 +173,15 @@ let
   serviceState =
     name: ''node_systemd_unit_state{job="node",instance="bob",state="active",name="${name}.service"}'';
   backupEpoch = ''node_textfile_mtime_seconds{job="node",instance="bob",file="${textfileDirectory}/restic-monitoring-start.prom"}'';
+  zpoolOnline = ''node_zfs_zpool_state{job="node",instance="bob",zpool="zpool",state="online"}'';
 in
 [
   (alert {
     uid = "sierra-unreachable";
     title = "Sierra exporter unreachable";
     severity = "critical";
-    duration = "5m";
-    query = scrapeFailed ''up{job="node",instance="sierra"}'';
+    duration = "0s";
+    query = unavailable "instance" ''up{job="node",instance="sierra"}'' "5m";
     summary = "Bob has lost contact with Sierra's node exporter.";
   })
   (alert {
@@ -171,12 +205,22 @@ in
     uid = "bob-zpool-unhealthy";
     title = "Bob ZFS pool is not online";
     severity = "critical";
-    duration = "2m";
+    duration = "0s";
     query = ''
-      (node_zfs_zpool_state{job="node",instance="bob",zpool="zpool",state="online"} == bool 0)
+      (${unavailable "instance, zpool" zpoolOnline "2m"})
       and on (instance) (${bobFresh})
     '';
     summary = "Bob's zpool is out of the online state.";
+  })
+  (alert {
+    uid = "backup-metrics-missing";
+    title = "Bob backup monitoring metrics missing";
+    severity = "warning";
+    duration = "3m";
+    query = ''
+      absent_over_time(${backupEpoch}[2m]) and on (instance) (${bobFresh})
+    '';
+    summary = "Bob's node exporter cannot see the Restic monitoring marker.";
   })
   (alert {
     uid = "node-collector-error";
@@ -227,9 +271,9 @@ in
     uid = "bob-${name}";
     title = "Bob ${name} service is inactive";
     severity = "critical";
-    duration = "5m";
+    duration = "0s";
     query = ''
-      max by (instance, name) ((${serviceState name} == bool 0) or ${boolAbsent (serviceState name)})
+      (${unavailable "instance, name" (serviceState name) "5m"})
       and on (instance) (${bobFresh})
     '';
     summary = "The continuously running ${name}.service on Bob is inactive or missing.";
@@ -243,10 +287,10 @@ in
         uid = "minecraft-${instance}-scrape";
         title = "Minecraft metrics missing for ${instance}";
         severity = "warning";
-        duration = "5m";
+        duration = "0s";
         query = ''
-          (${scrapeFailed ''up{job="minecraft",instance="${instance}"}''})
-          and on () (${serviceState "minecraft-server-${instance}"} == 1)
+          (${unavailable "instance" ''up{job="minecraft",instance="${instance}"}'' "5m"})
+          and on () (${serviceState "minecraft-server-${instance}"} == 1 and on (instance) (${bobFresh}))
         '';
         summary = "The ${instance} Minecraft service is active, but its metrics are unavailable.";
       }
@@ -300,7 +344,7 @@ in
     '';
     warning = 85;
     critical = 95;
-    when = "and on (instance) ((${cpuBusy}) >= 85 or (${cpuPressure}) >= 0.7)";
+    when = "(${cpuBusy}) >= 85 or (${cpuPressure}) >= 0.7";
   }
   {
     uid = "node-ram";
@@ -311,6 +355,7 @@ in
     '';
     warning = 80;
     critical = 90;
+    when = "${memoryPressure} >= 0.01";
   }
   {
     uid = "node-swap";
@@ -321,12 +366,7 @@ in
     '';
     warning = 10;
     critical = 25;
-    when = ''
-      and on (instance) (
-        rate(node_vmstat_pswpin{job="node"}[5m]) + rate(node_vmstat_pswpout{job="node"}[5m]) > 0
-        or rate(node_pressure_memory_waiting_seconds_total{job="node"}[5m]) >= 0.7
-      )
-    '';
+    when = "${memoryPressure} >= 0.01";
   }
   {
     uid = "node-rootfs";

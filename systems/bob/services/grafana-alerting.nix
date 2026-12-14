@@ -146,7 +146,7 @@ in
           environment.SSL_CERT_DIR = "%d:/etc/ssl/certs";
           serviceConfig = {
             EnvironmentFile = config.sops.templates.grafana-alert-environment.path;
-            LoadCredential = "proton-bridge.pem:${config.services.paperless.settings.PAPERLESS_EMAIL_CERTIFICATE_LOCATION}";
+            LoadCredential = "proton-bridge.pem:${./proton-bridge-ca.pem}";
           };
         };
       };
