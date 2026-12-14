@@ -88,9 +88,14 @@ let
           ''
             ((${metric}) and on (instance) (${when})) or (${metric}) * 0
           '';
-      held = threshold: minutes: ''
-        (sum_over_time(((${measured}) >= bool ${toString threshold})[${toString minutes}m:1m]) >= bool ${toString minutes})
-      '';
+      held =
+        threshold: minutes:
+        let
+          samples = toString (minutes + 1);
+        in
+        ''
+          (sum_over_time(((${measured}) >= bool ${toString threshold})[${samples}m:1m]) >= bool ${samples})
+        '';
       criticalState = held critical criticalMinutes;
       warningState = held warning warningMinutes;
     in
