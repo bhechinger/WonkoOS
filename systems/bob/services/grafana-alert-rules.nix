@@ -82,13 +82,14 @@ let
       when ? "",
     }:
     let
-      measured =
+      qualified =
         if when == "" then
           metric
         else
           ''
             ((${metric}) and on (instance) (${when})) or (${metric}) * 0
           '';
+      measured = "(${qualified}) and on (instance) (${freshNodeScrapes})";
       held =
         threshold: minutes:
         let
@@ -115,13 +116,15 @@ let
       '';
     };
 
-  nodeUp = ''up{job="node",instance="bob"}'';
-  bobFresh = "${nodeUp} == 1 and (time() - timestamp(${nodeUp}) < 60)";
+  # Three scrape intervals allow for brief gaps without Prometheus's longer instant-query lookback.
+  scrapeWindow = "45s";
+  fresh = selector: "time() - timestamp(${selector}) < 45";
+  freshScrapes = selector: "${selector} == 1 and (${fresh selector})";
+  freshNodeScrapes = freshScrapes ''up{job="node"}'';
+  bobFresh = freshScrapes ''up{job="node",instance="bob"}'';
   collectorHealthy = collector: ''
     (${bobFresh}) and on (instance) (node_scrape_collector_success{job="node",instance="bob",collector="${collector}"} == 1)
   '';
-  # Three scrape intervals allow for brief gaps without Prometheus's longer instant-query lookback.
-  scrapeWindow = "45s";
   unavailable = labels: selector: ''
     max by (${labels}) (
       (last_over_time(${selector}[${scrapeWindow}]) == bool 0)
@@ -224,6 +227,8 @@ let
     ''node_textfile_mtime_seconds{job="node",instance="bob",file="${textfileDirectory}/restic-${name}.prom"}'';
   backupEpoch = backupFileTime "monitoring-start";
   zpoolOnline = ''node_zfs_zpool_state{job="node",instance="bob",zpool="zpool",state="online"}'';
+  bobVar = ''instance="bob",mountpoint="/var"'';
+  gpuTemperature = ''nvidia_smi_temperature_gpu{job="nvidia",instance="deepthought"}'';
 in
 [
   (alert {
@@ -248,7 +253,11 @@ in
     title = "Bob /var has less than 10% available";
     severity = "critical";
     duration = "15m";
-    query = "(${mountUsed ''instance="bob",mountpoint="/var"''}) > bool 90";
+    query = ''
+      ((${mountUsed bobVar}) > bool 90)
+      and (${fresh ''node_filesystem_avail_bytes{job="node",${bobVar},fstype!="rootfs"}''})
+      and on (instance) (${bobFresh})
+    '';
     summary = "Bob /var has less than 10% of its filesystem space available.";
   })
   (alert {
@@ -285,7 +294,7 @@ in
         unless node_scrape_collector_success{job="node",instance="deepthought",collector=~"nfs|nfsd"}
         unless node_scrape_collector_success{job="node",instance="sierra",collector="os"})
         or (${missingRequiredCollector})
-      )
+      ) and on (instance) (${freshNodeScrapes})
     '';
     summary = "The {{ $labels.collector }} collector has failed on {{ $labels.instance }}.";
   })
@@ -294,7 +303,7 @@ in
     title = "Node exporter textfile error";
     severity = "warning";
     duration = "5m";
-    query = ''node_textfile_scrape_error{job="node"} > bool 0'';
+    query = ''(node_textfile_scrape_error{job="node"} > bool 0) and on (instance) (${freshNodeScrapes})'';
     summary = "Node exporter cannot read a textfile metric on {{ $labels.instance }}.";
   })
   (alert {
@@ -303,9 +312,10 @@ in
     severity = "warning";
     duration = "10m";
     query = ''
-      histogram_quantile(0.95, sum by (instance, name, le) (
+      (histogram_quantile(0.95, sum by (instance, name, le) (
         rate(mc_dimension_tick_seconds_bucket{job="minecraft"}[5m])
-      )) >= bool 0.05
+      )) >= bool 0.05)
+      and on (instance) (${freshScrapes ''up{job="minecraft"}''})
     '';
     summary = "The p95 tick time for {{ $labels.name }} on {{ $labels.instance }} is at least 50 ms.";
   })
@@ -314,7 +324,7 @@ in
     title = "Deepthought GPU temperature is high";
     severity = "warning";
     duration = "10m";
-    query = ''nvidia_smi_temperature_gpu{job="nvidia",instance="deepthought"} >= bool 85'';
+    query = "(${gpuTemperature} >= bool 85) and (${fresh gpuTemperature})";
     summary = "A GPU on Deepthought has been at or above 85°C for 10 minutes.";
   })
   (alert {
@@ -370,10 +380,10 @@ in
     severity = "critical";
     duration = "1m";
     query = ''
-      (time() - (
+      ((time() - (
         max by (instance) (${backupFileTime backup.name})
         or max by (instance) (${backupEpoch})
-      )) > bool ${toString (backup.hours * 3600)}
+      )) > bool ${toString (backup.hours * 3600)}) and on (instance) (${bobFresh})
     '';
     summary = "There has been no recorded success for ${backup.name} in ${toString backup.hours} hours.";
   }
