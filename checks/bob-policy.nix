@@ -371,7 +371,11 @@ assert lib.all (uid: lib.any (rule: rule.uid == uid) grafanaRules) [
 assert lib.all
   (
     unit:
-    lib.hasInfix "record-backup-success" config.systemd.services.${unit}.serviceConfig.ExecStartPost
+    let
+      settings = config.systemd.services.${unit}.serviceConfig;
+    in
+    lib.hasInfix "/dev/null /var/lib/node-exporter/textfile-collector/restic-" settings.ExecStartPost
+    && lib.elem "-/var/lib/node-exporter/textfile-collector" settings.ReadWritePaths
   )
   [
     "restic-backups-bob-services"

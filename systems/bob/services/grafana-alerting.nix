@@ -29,17 +29,6 @@ let
       hours = 30;
     }
   ];
-  recordBackup = pkgs.writeShellApplication {
-    name = "record-backup-success";
-    text = ''
-      target="${textfileDirectory}/restic-$1.prom"
-      tmp=$(mktemp "$target.XXXXXX")
-      trap 'rm -f -- "$tmp"' EXIT
-      printf 'bob_backup_last_success_timestamp_seconds{backup="%s"} %s\n' "$1" "$(date +%s)" > "$tmp"
-      chmod 0644 "$tmp"
-      mv -T -- "$tmp" "$target"
-    '';
-  };
   contactPoint = "Bob email";
   notificationSettings = {
     receiver = contactPoint;
@@ -127,7 +116,7 @@ in
           lib.nameValuePair backup.unit {
             serviceConfig = {
               # A metrics write failure must not change the result of the backup.
-              ExecStartPost = "-${lib.getExe recordBackup} ${backup.name}";
+              ExecStartPost = "-${lib.getExe' pkgs.coreutils "install"} -m 0644 /dev/null ${textfileDirectory}/restic-${backup.name}.prom";
               ReadWritePaths = [ "-${textfileDirectory}" ];
             };
           }

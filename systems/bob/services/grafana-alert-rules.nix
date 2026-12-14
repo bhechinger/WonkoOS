@@ -187,7 +187,10 @@ let
   ];
   serviceState =
     name: ''node_systemd_unit_state{job="node",instance="bob",state="active",name="${name}.service"}'';
-  backupEpoch = ''node_textfile_mtime_seconds{job="node",instance="bob",file="${textfileDirectory}/restic-monitoring-start.prom"}'';
+  backupFileTime =
+    name:
+    ''node_textfile_mtime_seconds{job="node",instance="bob",file="${textfileDirectory}/restic-${name}.prom"}'';
+  backupEpoch = backupFileTime "monitoring-start";
   zpoolOnline = ''node_zfs_zpool_state{job="node",instance="bob",zpool="zpool",state="online"}'';
 in
 [
@@ -323,7 +326,7 @@ in
     duration = "1m";
     query = ''
       (time() - (
-        max by (instance) (bob_backup_last_success_timestamp_seconds{job="node",instance="bob",backup="${backup.name}"})
+        max by (instance) (${backupFileTime backup.name})
         or max by (instance) (${backupEpoch})
       )) > bool ${toString (backup.hours * 3600)}
     '';
