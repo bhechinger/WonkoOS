@@ -101,11 +101,8 @@ in
                       {{- $$stale = true -}}
                     {{- end -}}
                   {{- end -}}
-                  {{- if and (eq .Status "resolved") $$stale -}}
-                    [METRICS MISSING] {{ .CommonLabels.alertname }}
-                  {{- else -}}
-                    {{ template "default.title" . }}
-                  {{- end -}}
+                  {{- if $$stale -}}[METRICS MISSING] {{ end -}}
+                  {{ template "default.title" . }}
                 '';
               };
             }
