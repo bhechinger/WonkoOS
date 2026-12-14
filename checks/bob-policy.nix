@@ -362,6 +362,7 @@ assert lib.all (rule: rule.notification_settings.receiver == "Bob email") grafan
 assert lib.all (uid: lib.any (rule: rule.uid == uid) grafanaRules) [
   "sierra-unreachable"
   "bob-node-metrics-missing"
+  "bob-service-inactive"
   "bob-var-low-space"
   "backup-bob-services-stale"
   "backup-minecraft-stale"

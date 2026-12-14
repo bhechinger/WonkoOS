@@ -92,9 +92,33 @@ in
               uid = "bob-email";
               type = "email";
               disableResolveMessage = false;
-              settings.addresses = "$GRAFANA_ALERT_EMAIL";
+              settings = {
+                addresses = "$GRAFANA_ALERT_EMAIL";
+                subject = ''{{ template "bob.email.subject" . }}'';
+              };
             }
           ];
+        }
+      ];
+      templates.settings.templates = [
+        {
+          orgID = 1;
+          name = "Bob email subject";
+          template = ''
+            {{- define "bob.email.subject" -}}
+              {{- $stale := false -}}
+              {{- range .Alerts.Resolved -}}
+                {{- if eq (index .Annotations "grafana_state_reason") "MissingSeries" -}}
+                  {{- $stale = true -}}
+                {{- end -}}
+              {{- end -}}
+              {{- if and (eq .Status "resolved") $stale -}}
+                [METRICS MISSING] {{ .CommonLabels.alertname }}
+              {{- else -}}
+                {{ template "default.title" . }}
+              {{- end -}}
+            {{- end -}}
+          '';
         }
       ];
     };

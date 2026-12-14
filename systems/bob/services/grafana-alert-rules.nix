@@ -73,8 +73,8 @@ let
       metric,
       warning,
       critical,
-      warningFor ? "30m",
-      criticalFor ? "15m",
+      warningMinutes ? 30,
+      criticalMinutes ? 15,
       unit ? "%",
       when ? "",
     }:
@@ -86,25 +86,23 @@ let
           ''
             ((${metric}) and on (instance) (${when})) or (${metric}) * 0
           '';
+      held = threshold: minutes: ''
+        (sum_over_time(((${measured}) >= bool ${toString threshold})[${toString minutes}m:1m]) >= bool ${toString minutes})
+      '';
     in
-    [
-      (alert {
-        uid = "${uid}-warning";
-        title = "${title} warning";
-        severity = "warning";
-        duration = warningFor;
-        query = "(${measured}) >= bool ${toString warning}";
-        summary = "${title} is at least ${toString warning}${unit}.";
-      })
-      (alert {
-        uid = "${uid}-critical";
-        title = "${title} critical";
-        severity = "critical";
-        duration = criticalFor;
-        query = "(${measured}) >= bool ${toString critical}";
-        summary = "${title} is at least ${toString critical}${unit}.";
-      })
-    ];
+    alert {
+      inherit uid title;
+      # Use the highest tier sustained for its full window.
+      severity = "{{ if ge $$values.A.Value 2.0 }}critical{{ else }}warning{{ end }}";
+      duration = "0s";
+      query = ''
+        clamp_max(2 * ${held critical criticalMinutes} + ${held warning warningMinutes}, 2)
+        and (${measured})
+      '';
+      summary = ''
+        ${title} has reached {{ if ge $values.A.Value 2.0 }}${toString critical}${unit} for ${toString criticalMinutes} minutes{{ else }}${toString warning}${unit} for ${toString warningMinutes} minutes{{ end }}.
+      '';
+    };
 
   nodeUp = ''up{job="node",instance="bob"}'';
   bobFresh = "${nodeUp} == 1 and (time() - timestamp(${nodeUp}) < 60)";
@@ -187,6 +185,21 @@ let
   ];
   serviceState =
     name: ''node_systemd_unit_state{job="node",instance="bob",state="active",name="${name}.service"}'';
+  monitoredServices = lib.concatMapStringsSep "|" (name: "${name}[.]service") longRunningUnits;
+  monitoredServiceState = ''node_systemd_unit_state{job="node",instance="bob",state="active",name=~"${monitoredServices}"}'';
+  missingServiceState = lib.concatMapStringsSep " or " (
+    name: "absent_over_time(${serviceState name}[5m])"
+  ) longRunningUnits;
+  missingRequiredCollector =
+    lib.concatMapStringsSep " or "
+      (
+        collector:
+        ''(absent_over_time(node_scrape_collector_success{job="node",instance="bob",collector="${collector}"}[2m]) and on (instance) (${bobFresh}))''
+      )
+      [
+        "systemd"
+        "zfs"
+      ];
   backupFileTime =
     name:
     ''node_textfile_mtime_seconds{job="node",instance="bob",file="${textfileDirectory}/restic-${name}.prom"}'';
@@ -247,10 +260,13 @@ in
     duration = "5m";
     # These default collectors have no data on the indicated hosts.
     query = ''
-      (node_scrape_collector_success{job="node"} == bool 0)
-      unless node_scrape_collector_success{job="node",instance=~"bob|deepthought",collector=~"bcachefs|bonding|fibrechannel|infiniband|ipvs|mdadm|rapl|tapestats"}
-      unless node_scrape_collector_success{job="node",instance="deepthought",collector=~"nfs|nfsd"}
-      unless node_scrape_collector_success{job="node",instance="sierra",collector="os"}
+      max by (instance, collector) (
+        ((node_scrape_collector_success{job="node"} == bool 0)
+        unless node_scrape_collector_success{job="node",instance=~"bob|deepthought",collector=~"bcachefs|bonding|fibrechannel|infiniband|ipvs|mdadm|rapl|tapestats"}
+        unless node_scrape_collector_success{job="node",instance="deepthought",collector=~"nfs|nfsd"}
+        unless node_scrape_collector_success{job="node",instance="sierra",collector="os"})
+        or (${missingRequiredCollector})
+      )
     '';
     summary = "The {{ $labels.collector }} collector has failed on {{ $labels.instance }}.";
   })
@@ -282,21 +298,31 @@ in
     query = ''nvidia_smi_temperature_gpu{job="nvidia",instance="deepthought"} >= bool 85'';
     summary = "A GPU on Deepthought has been at or above 85°C for 10 minutes.";
   })
-]
-++ map (
-  name:
-  alert {
-    uid = "bob-${name}";
-    title = "Bob ${name} service is inactive";
+  (alert {
+    uid = "bob-service-inactive";
+    title = "Bob service is inactive";
     severity = "critical";
     duration = "0s";
     query = ''
-      (${unavailable "instance, name" (serviceState name) "5m"})
+      max by (instance, name) (
+        (max_over_time(${monitoredServiceState}[5m]) == bool 0) or (${missingServiceState})
+      )
       and on (instance) (${collectorHealthy "systemd"})
     '';
-    summary = "The continuously running ${name}.service on Bob is inactive or missing.";
-  }
-) longRunningUnits
+    summary = "The continuously running {{ $labels.name }} on Bob is inactive or missing.";
+  })
+  (alert {
+    uid = "bob-service-flapping";
+    title = "Bob service is repeatedly changing state";
+    severity = "warning";
+    duration = "2m";
+    query = ''
+      max by (instance, name) (changes(${monitoredServiceState}[10m]) >= bool 6)
+      and on (instance) (${collectorHealthy "systemd"})
+    '';
+    summary = "{{ $labels.name }} changed between active and inactive at least six times in ten minutes.";
+  })
+]
 ++
   map
     (
@@ -333,7 +359,7 @@ in
     summary = "There has been no recorded success for ${backup.name} in ${toString backup.hours} hours.";
   }
 ) backupJobs
-++ lib.concatMap (
+++ map (
   pressure:
   tiers {
     uid = "node-pressure-${lib.toLower (lib.replaceStrings [ "/" ] [ "" ] pressure.resource)}";
@@ -341,11 +367,11 @@ in
     metric = "100 * ${pressure.query}";
     warning = 70;
     critical = 90;
-    warningFor = "15m";
-    criticalFor = "10m";
+    warningMinutes = 15;
+    criticalMinutes = 10;
   }
 ) pressureQueries
-++ lib.concatMap tiers [
+++ map tiers [
   {
     uid = "node-cpu-busy";
     title = "Node CPU busy";
