@@ -97,7 +97,7 @@ in
                 subject = ''
                   {{- $$stale := false -}}
                   {{- range .Alerts.Resolved -}}
-                    {{- if eq (index .Annotations "grafana_state_reason") "MissingSeries" -}}
+                    {{- if eq (index .Annotations "grafana_state_reason") "MissingSeries" "NoData" -}}
                       {{- $$stale = true -}}
                     {{- end -}}
                   {{- end -}}

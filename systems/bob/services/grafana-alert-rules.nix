@@ -20,7 +20,8 @@ let
       inherit uid title;
       condition = "B";
       for = duration;
-      noDataState = "KeepLast";
+      # KeepLast can advance a pending rule even if its measurements stop.
+      noDataState = if duration == "0s" then "KeepLast" else "OK";
       execErrState = "Error";
       notification_settings = notificationSettings;
       labels =
