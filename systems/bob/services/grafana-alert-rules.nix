@@ -19,7 +19,7 @@ let
       inherit uid title;
       condition = "B";
       for = duration;
-      # KeepLast can advance a pending rule even if its measurements stop.
+      # Reset a pending hold when its measurements stop, even if other series remain.
       noDataState = if duration == "0s" then "KeepLast" else "OK";
       execErrState = "Error";
       notification_settings = notificationSettings;
@@ -62,7 +62,8 @@ let
           };
         }
       ];
-    };
+    }
+    // lib.optionalAttrs (duration != "0s") { missing_series_evals_to_resolve = 1; };
 
   tierQuery =
     {

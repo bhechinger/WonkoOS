@@ -30,15 +30,17 @@ let
     }
   ];
   contactPoint = "Bob email";
-  notificationSettings = {
+  notificationTiming = {
+    group_wait = "1m";
+    group_interval = "10m";
+    repeat_interval = "12h";
+  };
+  notificationSettings = notificationTiming // {
     receiver = contactPoint;
     group_by = [
       "instance"
       "datasource_uid"
     ];
-    group_wait = "1m";
-    group_interval = "10m";
-    repeat_interval = "12h";
   };
   rules = import ./grafana-alert-rules.nix {
     inherit
@@ -82,6 +84,20 @@ in
           interval = "1m";
           inherit rules;
         }
+      ];
+      # Grafana uses the default receiver when it cannot evaluate a rule.
+      policies.settings.policies = [
+        (
+          notificationTiming
+          // {
+            orgId = 1;
+            receiver = contactPoint;
+            group_by = [
+              "alertname"
+              "datasource_uid"
+            ];
+          }
+        )
       ];
       contactPoints.settings.contactPoints = [
         {
