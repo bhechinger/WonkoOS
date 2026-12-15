@@ -69,16 +69,14 @@ let
       ];
     };
 
-  tiers =
+  tierQuery =
     {
-      uid,
-      title,
+      signal,
       metric,
       warning,
       critical,
       warningMinutes ? 30,
       criticalMinutes ? 15,
-      unit ? "%",
       when ? "",
     }:
     let
@@ -101,19 +99,50 @@ let
         '';
       criticalState = held critical criticalMinutes;
       warningState = held warning warningMinutes;
+      labelTier = expression: severity: threshold: minutes: ''
+        label_replace(
+          label_replace(${expression}, "severity", "${severity}", "instance", ".+"),
+          "threshold", "${toString threshold}% for ${toString minutes} minutes", "instance", ".+"
+        )
+      '';
     in
+    ''
+      label_replace(
+        ${labelTier criticalState "critical" critical criticalMinutes}
+        or ${labelTier "${warningState} * (1 - ${criticalState})" "warning" warning warningMinutes},
+        "signal", "${signal}", "instance", ".+"
+      )
+    '';
+  tierAlert =
+    uid: title: metrics:
     alert {
       inherit uid title;
       # Keep both tier identities stable while only the higher active tier can fire.
       duration = "0s";
-      query = ''
-        label_replace(${criticalState}, "severity", "critical", "instance", ".+")
-        or label_replace(${warningState} * (1 - ${criticalState}), "severity", "warning", "instance", ".+")
-      '';
-      summary = ''
-        ${title} has reached {{ if eq $labels.severity "critical" }}${toString critical}${unit} for ${toString criticalMinutes} minutes{{ else }}${toString warning}${unit} for ${toString warningMinutes} minutes{{ end }}.
-      '';
+      query = lib.concatMapStringsSep "\nor " tierQuery metrics;
+      summary = "{{ $labels.signal }} on {{ $labels.instance }} reached {{ $labels.threshold }}.";
     };
+  pressureMetric = signal: query: {
+    inherit signal;
+    metric = "100 * ${query}";
+    warning = 70;
+    critical = 90;
+    warningMinutes = 15;
+    criticalMinutes = 10;
+  };
+  resourceAlert =
+    { uid, title, ... }@settings:
+    tierAlert uid title [
+      (
+        removeAttrs settings [
+          "uid"
+          "title"
+        ]
+        // {
+          signal = title;
+        }
+      )
+    ];
 
   # Three scrape intervals allow for brief gaps without Prometheus's longer instant-query lookback.
   scrapeWindow = "45s";
@@ -140,10 +169,6 @@ let
   cpuPressure = ''rate(node_pressure_cpu_waiting_seconds_total{job="node"}[5m])'';
   memoryPressure = ''rate(node_pressure_memory_waiting_seconds_total{job="node"}[5m])'';
   pressureQueries = [
-    {
-      resource = "CPU";
-      query = cpuPressure;
-    }
     {
       resource = "Memory";
       query = memoryPressure;
@@ -390,37 +415,38 @@ in
       "pwppp"
       "gigglesomething"
     ]
+++ [
+  (tierAlert "node-cpu" "Node CPU or load pressure" [
+    {
+      signal = "CPU busy";
+      metric = cpuBusy;
+      warning = 85;
+      critical = 95;
+    }
+    {
+      signal = "Normalized system load";
+      metric = ''
+        100 * node_load1{job="node"} / on (instance, job)
+          count by (instance, job) (node_cpu_seconds_total{job="node",mode="idle"})
+      '';
+      warning = 85;
+      critical = 95;
+      when = "(${cpuBusy}) >= 85 or (${cpuPressure}) >= 0.7";
+    }
+    (pressureMetric "CPU pressure" cpuPressure)
+  ])
+]
 ++ map (
   pressure:
-  tiers {
-    uid = "node-pressure-${lib.toLower (lib.replaceStrings [ "/" ] [ "" ] pressure.resource)}";
+  let
     title = "Node ${pressure.resource} pressure";
-    metric = "100 * ${pressure.query}";
-    warning = 70;
-    critical = 90;
-    warningMinutes = 15;
-    criticalMinutes = 10;
-  }
+  in
+  tierAlert "node-pressure-${lib.toLower (lib.replaceStrings [ "/" ] [ "" ] pressure.resource)}" title
+    [
+      (pressureMetric title pressure.query)
+    ]
 ) pressureQueries
-++ map tiers [
-  {
-    uid = "node-cpu-busy";
-    title = "Node CPU busy";
-    metric = cpuBusy;
-    warning = 85;
-    critical = 95;
-  }
-  {
-    uid = "node-load";
-    title = "Node normalized system load";
-    metric = ''
-      100 * node_load1{job="node"} / on (instance, job)
-        count by (instance, job) (node_cpu_seconds_total{job="node",mode="idle"})
-    '';
-    warning = 85;
-    critical = 95;
-    when = "(${cpuBusy}) >= 85 or (${cpuPressure}) >= 0.7";
-  }
+++ map resourceAlert [
   {
     uid = "node-ram";
     title = "Node RAM used";
