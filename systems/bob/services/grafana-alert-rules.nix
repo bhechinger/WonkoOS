@@ -130,20 +130,6 @@ let
     warningMinutes = 15;
     criticalMinutes = 10;
   };
-  resourceAlert =
-    { uid, title, ... }@settings:
-    tierAlert uid title [
-      (
-        removeAttrs settings [
-          "uid"
-          "title"
-        ]
-        // {
-          signal = title;
-        }
-      )
-    ];
-
   # Three scrape intervals allow for brief gaps without Prometheus's longer instant-query lookback.
   scrapeWindow = "45s";
   fresh = selector: "time() - timestamp(${selector}) < 45";
@@ -169,10 +155,6 @@ let
   cpuPressure = ''rate(node_pressure_cpu_waiting_seconds_total{job="node"}[5m])'';
   memoryPressure = ''rate(node_pressure_memory_waiting_seconds_total{job="node"}[5m])'';
   pressureQueries = [
-    {
-      resource = "Memory";
-      query = memoryPressure;
-    }
     {
       resource = "I/O";
       query = ''rate(node_pressure_io_waiting_seconds_total{job="node"}[5m])'';
@@ -435,6 +417,37 @@ in
     }
     (pressureMetric "CPU pressure" cpuPressure)
   ])
+  (tierAlert "node-memory" "Node memory pressure" [
+    (pressureMetric "Memory pressure" memoryPressure)
+    {
+      signal = "RAM used";
+      metric = ''
+        100 * clamp_min(1 - node_memory_MemAvailable_bytes{job="node"}
+          / node_memory_MemTotal_bytes{job="node"}, 0)
+      '';
+      warning = 80;
+      critical = 90;
+      when = "${memoryPressure} >= 0.01";
+    }
+    {
+      signal = "Swap used";
+      metric = ''
+        100 * (1 - node_memory_SwapFree_bytes{job="node"}
+          / (node_memory_SwapTotal_bytes{job="node"} > 0))
+      '';
+      warning = 10;
+      critical = 25;
+      when = "${memoryPressure} >= 0.01";
+    }
+  ])
+  (tierAlert "node-rootfs" "Root filesystem used" [
+    {
+      signal = "Root filesystem used";
+      metric = mountUsed ''mountpoint="/"'';
+      warning = 80;
+      critical = 90;
+    }
+  ])
 ]
 ++ map (
   pressure:
@@ -446,34 +459,3 @@ in
       (pressureMetric title pressure.query)
     ]
 ) pressureQueries
-++ map resourceAlert [
-  {
-    uid = "node-ram";
-    title = "Node RAM used";
-    metric = ''
-      100 * clamp_min(1 - node_memory_MemAvailable_bytes{job="node"}
-        / node_memory_MemTotal_bytes{job="node"}, 0)
-    '';
-    warning = 80;
-    critical = 90;
-    when = "${memoryPressure} >= 0.01";
-  }
-  {
-    uid = "node-swap";
-    title = "Node swap used";
-    metric = ''
-      100 * (1 - node_memory_SwapFree_bytes{job="node"}
-        / (node_memory_SwapTotal_bytes{job="node"} > 0))
-    '';
-    warning = 10;
-    critical = 25;
-    when = "${memoryPressure} >= 0.01";
-  }
-  {
-    uid = "node-rootfs";
-    title = "Root filesystem used";
-    metric = mountUsed ''mountpoint="/"'';
-    warning = 80;
-    critical = 90;
-  }
-]
