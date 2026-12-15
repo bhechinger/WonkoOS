@@ -21,6 +21,7 @@ let
       for = duration;
       # Reset a pending hold when its measurements stop, even if other series remain.
       noDataState = if duration == "0s" then "KeepLast" else "OK";
+      missing_series_evals_to_resolve = 1;
       execErrState = "Error";
       notification_settings = notificationSettings;
       labels = lib.optionalAttrs (severity != null) { inherit severity; };
@@ -62,8 +63,7 @@ let
           };
         }
       ];
-    }
-    // lib.optionalAttrs (duration != "0s") { missing_series_evals_to_resolve = 1; };
+    };
 
   tierQuery =
     {
@@ -82,10 +82,14 @@ let
         threshold: minutes:
         let
           samples = toString (minutes + 1);
+          above = "(${measured}) >= bool ${toString threshold}";
+          history = "(${above})[${samples}m:1m]";
         in
+        # A partial history can confirm a low reading but cannot confirm sustained pressure.
         ''
-          (sum_over_time(((${measured}) >= bool ${toString threshold})[${samples}m:1m]) >= bool ${samples})
-          * ((${measured}) >= bool ${toString threshold})
+          ((sum_over_time(${history}) >= ${samples}) * (${above}) / ${samples})
+          or ((min_over_time(${history}) == 0) and (${above}))
+          or ((${above}) == 0)
         '';
       criticalState = held critical criticalMinutes;
       warningState = held warning warningMinutes;
