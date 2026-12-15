@@ -14,7 +14,6 @@ let
       duration,
       query,
       summary,
-      labels ? { },
     }:
     {
       inherit uid title;
@@ -24,11 +23,7 @@ let
       noDataState = if duration == "0s" then "KeepLast" else "OK";
       execErrState = "Error";
       notification_settings = notificationSettings;
-      labels =
-        labels
-        // lib.optionalAttrs (severity != null) {
-          inherit severity;
-        };
+      labels = lib.optionalAttrs (severity != null) { inherit severity; };
       annotations.summary = summary;
       data = [
         {
@@ -260,8 +255,9 @@ in
     title = "Bob node metrics missing";
     severity = "critical";
     duration = "5m";
-    query = "(sum(${bobFresh}) or vector(0)) == bool 0";
-    labels.instance = "bob";
+    query = ''
+      label_replace((sum(${bobFresh}) or vector(0)) == bool 0, "instance", "bob", "job", ".*")
+    '';
     summary = "Mimir has no fresh, successful node scrape from Bob.";
   })
   (alert {
