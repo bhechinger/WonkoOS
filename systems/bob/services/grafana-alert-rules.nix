@@ -123,6 +123,7 @@ let
   # Three scrape intervals allow for brief gaps without Prometheus's longer instant-query lookback.
   scrapeWindow = "45s";
   fresh = selector: "time() - timestamp(${selector}) < 45";
+  freshRate = selector: "(rate(${selector}[5m]) and (${fresh selector}))";
   freshScrapes = selector: "${selector} == 1 and (${fresh selector})";
   freshNodeScrapes = freshScrapes ''up{job="node"}'';
   bobFresh = freshScrapes ''up{job="node",instance="bob"}'';
@@ -141,18 +142,18 @@ let
       / node_filesystem_size_bytes{job="node",${mount},fstype!="rootfs"})
   '';
   cpuBusy = ''
-    100 * (1 - avg by (instance, job) (rate(node_cpu_seconds_total{job="node",mode="idle"}[5m])))
+    100 * (1 - avg by (instance, job) (${freshRate ''node_cpu_seconds_total{job="node",mode="idle"}''}))
   '';
-  cpuPressure = ''rate(node_pressure_cpu_waiting_seconds_total{job="node"}[5m])'';
-  memoryPressure = ''rate(node_pressure_memory_waiting_seconds_total{job="node"}[5m])'';
+  cpuPressure = freshRate ''node_pressure_cpu_waiting_seconds_total{job="node"}'';
+  memoryPressure = freshRate ''node_pressure_memory_waiting_seconds_total{job="node"}'';
   pressureQueries = [
     {
       resource = "I/O";
-      query = ''rate(node_pressure_io_waiting_seconds_total{job="node"}[5m])'';
+      query = freshRate ''node_pressure_io_waiting_seconds_total{job="node"}'';
     }
     {
       resource = "IRQ";
-      query = ''rate(node_pressure_irq_stalled_seconds_total{job="node"}[5m])'';
+      query = freshRate ''node_pressure_irq_stalled_seconds_total{job="node"}'';
     }
   ];
   longRunningUnits = [
@@ -330,7 +331,7 @@ in
     duration = "10m";
     query = ''
       (histogram_quantile(0.95, sum by (instance, name, le) (
-        rate(mc_dimension_tick_seconds_bucket{job="minecraft"}[5m])
+        ${freshRate ''mc_dimension_tick_seconds_bucket{job="minecraft"}''}
       )) >= bool 0.05)
       and on (instance) (${freshScrapes ''up{job="minecraft"}''})
     '';
@@ -435,8 +436,8 @@ in
       critical = 25;
       when = ''
         ${memoryPressure} >= bool 0.01
-        or (rate(node_memory_swap_in_bytes_total{${sierraNode}}[5m])
-          + rate(node_memory_swap_out_bytes_total{${sierraNode}}[5m])) > bool 0
+        or (${freshRate "node_memory_swap_in_bytes_total{${sierraNode}}"}
+          + ${freshRate "node_memory_swap_out_bytes_total{${sierraNode}}"}) > bool 0
       '';
     }
   ])
