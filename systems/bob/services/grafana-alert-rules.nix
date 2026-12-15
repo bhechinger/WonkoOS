@@ -136,6 +136,7 @@ let
   freshScrapes = selector: "${selector} == 1 and (${fresh selector})";
   freshNodeScrapes = freshScrapes ''up{job="node"}'';
   bobFresh = freshScrapes ''up{job="node",instance="bob"}'';
+  sierraNode = ''job="node",instance="sierra"'';
   collectorHealthy = collector: ''
     (${bobFresh}) and on (instance) (node_scrape_collector_success{job="node",instance="bob",collector="${collector}"} == 1)
   '';
@@ -251,7 +252,7 @@ in
     title = "Sierra exporter unreachable";
     severity = "critical";
     duration = "5m";
-    query = unavailable "instance" ''up{job="node",instance="sierra"}'';
+    query = unavailable "instance" "up{${sierraNode}}";
     summary = "Bob has lost contact with Sierra's node exporter.";
   })
   (alert {
@@ -424,20 +425,29 @@ in
       metric = ''
         100 * clamp_min(1 - node_memory_MemAvailable_bytes{job="node"}
           / node_memory_MemTotal_bytes{job="node"}, 0)
+        or 100 * (node_memory_active_bytes{${sierraNode}} + node_memory_wired_bytes{${sierraNode}})
+          / node_memory_size_bytes{${sierraNode}}
       '';
       warning = 80;
       critical = 90;
-      when = "${memoryPressure} >= 0.01";
+      # Sierra reports active and wired FreeBSD pages instead of Linux memory and PSI.
+      when = "${memoryPressure} >= 0.01 or up{${sierraNode}} == 1";
     }
     {
       signal = "Swap used";
       metric = ''
         100 * (1 - node_memory_SwapFree_bytes{job="node"}
           / (node_memory_SwapTotal_bytes{job="node"} > 0))
+        or 100 * node_memory_swap_used_bytes{${sierraNode}}
+          / (node_memory_swap_size_bytes{${sierraNode}} > 0)
       '';
       warning = 10;
       critical = 25;
-      when = "${memoryPressure} >= 0.01";
+      when = ''
+        ${memoryPressure} >= 0.01
+        or (rate(node_memory_swap_in_bytes_total{${sierraNode}}[5m])
+          + rate(node_memory_swap_out_bytes_total{${sierraNode}}[5m])) > 0
+      '';
     }
   ])
   (tierAlert "node-rootfs" "Root filesystem used" [
