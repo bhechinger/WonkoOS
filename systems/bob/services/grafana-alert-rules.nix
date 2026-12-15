@@ -225,6 +225,15 @@ let
     name:
     ''node_textfile_mtime_seconds{job="node",instance="bob",file="${textfileDirectory}/restic-${name}.prom"}'';
   backupEpoch = backupFileTime "monitoring-start";
+  backupStates = lib.concatMapStringsSep "\n  or " (backup: ''
+    label_replace(
+      (time() - (
+        max by (instance) (${backupFileTime backup.name})
+        or max by (instance) (${backupEpoch})
+      )) > bool ${toString (backup.hours * 3600)},
+      "backup", "${backup.name}", "instance", ".+"
+    )
+  '') backupJobs;
   zpoolOnline = ''node_zfs_zpool_state{job="node",instance="bob",zpool="zpool",state="online"}'';
   bobVar = ''instance="bob",mountpoint="/var"'';
   gpuTemperature = ''nvidia_smi_temperature_gpu{job="nvidia",instance="deepthought"}'';
@@ -279,6 +288,16 @@ in
       (${unavailable "instance" backupEpoch}) and on (instance) (${bobFresh})
     '';
     summary = "Bob's node exporter cannot see the Restic monitoring marker.";
+  })
+  (alert {
+    uid = "backup-stale";
+    title = "Bob backup is stale";
+    severity = "critical";
+    duration = "1m";
+    query = ''
+      (${backupStates}) and on (instance) (${bobFresh})
+    '';
+    summary = "There has been no recorded success for {{ $labels.backup }} within its freshness window.";
   })
   (alert {
     uid = "node-collector-error";
@@ -371,22 +390,6 @@ in
       "pwppp"
       "gigglesomething"
     ]
-++ map (
-  backup:
-  alert {
-    uid = "backup-${backup.name}-stale";
-    title = "Backup ${backup.name} is stale";
-    severity = "critical";
-    duration = "1m";
-    query = ''
-      ((time() - (
-        max by (instance) (${backupFileTime backup.name})
-        or max by (instance) (${backupEpoch})
-      )) > bool ${toString (backup.hours * 3600)}) and on (instance) (${bobFresh})
-    '';
-    summary = "There has been no recorded success for ${backup.name} in ${toString backup.hours} hours.";
-  }
-) backupJobs
 ++ map (
   pressure:
   tiers {

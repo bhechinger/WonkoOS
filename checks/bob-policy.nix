@@ -365,9 +365,8 @@ assert lib.all (uid: lib.any (rule: rule.uid == uid) grafanaRules) [
   "bob-node-metrics-missing"
   "bob-service-inactive"
   "bob-var-low-space"
-  "backup-bob-services-stale"
-  "backup-minecraft-stale"
-  "backup-bob-b2-mirror-stale"
+  "backup-metrics-missing"
+  "backup-stale"
   "minecraft-world-slow-ticks"
 ];
 assert lib.all
