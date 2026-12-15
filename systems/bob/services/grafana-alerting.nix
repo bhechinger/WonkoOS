@@ -113,7 +113,7 @@ in
                 subject = ''
                   {{- $$stale := false -}}
                   {{- range .Alerts.Resolved -}}
-                    {{- if eq (index .Annotations "grafana_state_reason") "MissingSeries" "NoData" -}}
+                    {{- if and (ne (index .Labels "alertname") "DatasourceError") (eq (index .Annotations "grafana_state_reason") "MissingSeries" "NoData") -}}
                       {{- $$stale = true -}}
                     {{- end -}}
                   {{- end -}}

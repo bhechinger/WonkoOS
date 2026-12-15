@@ -411,7 +411,6 @@ in
       '';
       warning = 85;
       critical = 95;
-      when = "(${cpuBusy}) >= 85 or (${cpuPressure}) >= 0.7";
     }
     (pressureMetric "CPU pressure" cpuPressure)
   ])
