@@ -76,13 +76,7 @@ let
       when ? "",
     }:
     let
-      qualified =
-        if when == "" then
-          metric
-        else
-          ''
-            ((${metric}) and on (instance) (${when})) or (${metric}) * 0
-          '';
+      qualified = if when == "" then metric else "(${metric}) * on (instance) group_left() (${when})";
       measured = "(${qualified}) and on (instance) (${freshNodeScrapes})";
       held =
         threshold: minutes:
@@ -427,7 +421,7 @@ in
       warning = 80;
       critical = 90;
       # Sierra reports active and wired FreeBSD pages instead of Linux memory and PSI.
-      when = "${memoryPressure} >= 0.01 or up{${sierraNode}} == 1";
+      when = "${memoryPressure} >= bool 0.01 or up{${sierraNode}} == bool 1";
     }
     {
       signal = "Swap used";
@@ -440,9 +434,9 @@ in
       warning = 10;
       critical = 25;
       when = ''
-        ${memoryPressure} >= 0.01
+        ${memoryPressure} >= bool 0.01
         or (rate(node_memory_swap_in_bytes_total{${sierraNode}}[5m])
-          + rate(node_memory_swap_out_bytes_total{${sierraNode}}[5m])) > 0
+          + rate(node_memory_swap_out_bytes_total{${sierraNode}}[5m])) > bool 0
       '';
     }
   ])
