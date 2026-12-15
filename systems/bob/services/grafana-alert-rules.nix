@@ -97,6 +97,7 @@ let
         in
         ''
           (sum_over_time(((${measured}) >= bool ${toString threshold})[${samples}m:1m]) >= bool ${samples})
+          * ((${measured}) >= bool ${toString threshold})
         '';
       criticalState = held critical criticalMinutes;
       warningState = held warning warningMinutes;
@@ -106,10 +107,8 @@ let
       # Keep both tier identities stable while only the higher active tier can fire.
       duration = "0s";
       query = ''
-        (
-          label_replace(${criticalState}, "severity", "critical", "instance", ".+")
-          or label_replace(${warningState} * (1 - ${criticalState}), "severity", "warning", "instance", ".+")
-        ) and ignoring (severity) (${measured})
+        label_replace(${criticalState}, "severity", "critical", "instance", ".+")
+        or label_replace(${warningState} * (1 - ${criticalState}), "severity", "warning", "instance", ".+")
       '';
       summary = ''
         ${title} has reached {{ if eq $labels.severity "critical" }}${toString critical}${unit} for ${toString criticalMinutes} minutes{{ else }}${toString warning}${unit} for ${toString warningMinutes} minutes{{ end }}.
