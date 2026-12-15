@@ -337,6 +337,9 @@ in
       (histogram_quantile(0.95, sum by (instance, name, le) (
         ${freshRate ''mc_dimension_tick_seconds_bucket{job="minecraft"}''}
       )) >= bool 0.05)
+      and on (instance, name) (sum by (instance, name) (
+        ${freshRate ''mc_dimension_tick_seconds_bucket{job="minecraft",le="+Inf"}''}
+      ) > 0)
       and on (instance) (${freshScrapes ''up{job="minecraft"}''})
     '';
     summary = "The p95 tick time for {{ $labels.name }} on {{ $labels.instance }} is at least 50 ms.";
