@@ -65,6 +65,8 @@ in
   };
 
   services.grafana = {
+    # A datasource outage should enter one notification group regardless of rule hold times.
+    settings.feature_toggles.enable = "alertingIgnorePendingForNoDataAndError";
     settings.smtp = {
       enabled = true;
       host = "127.0.0.1:1025";
