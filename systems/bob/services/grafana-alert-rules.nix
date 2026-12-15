@@ -103,7 +103,7 @@ let
     ''
       label_replace(
         ${labelTier criticalState "critical" critical criticalMinutes}
-        or ${labelTier "${warningState} * (1 - ${criticalState})" "warning" warning warningMinutes},
+        or ${labelTier "(${warningState}) * (1 - (${criticalState}))" "warning" warning warningMinutes},
         "signal", "${signal}", "instance", ".+"
       )
     '';
