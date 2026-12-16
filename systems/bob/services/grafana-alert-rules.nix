@@ -141,6 +141,12 @@ let
       or absent_over_time(${selector}[${scrapeWindow}])
     )
   '';
+  scrapeUnavailable = selector: ''
+    max by (instance) (
+      (max_over_time(${selector}[1m]) == bool 0)
+      or absent_over_time(${selector}[1m])
+    )
+  '';
   mountUsed = mount: ''
     100 * (1 - node_filesystem_avail_bytes{job="node",${mount},fstype!="rootfs"}
       / node_filesystem_size_bytes{job="node",${mount},fstype!="rootfs"})
@@ -247,7 +253,7 @@ in
     title = "Sierra exporter unreachable";
     severity = "critical";
     duration = "5m";
-    query = unavailable "instance" "up{${sierraNode}}";
+    query = scrapeUnavailable "up{${sierraNode}}";
     summary = "Bob has lost contact with Sierra's node exporter.";
   })
   (alert {
@@ -255,9 +261,7 @@ in
     title = "Bob node metrics missing";
     severity = "critical";
     duration = "5m";
-    query = ''
-      label_replace((sum(${bobFresh}) or vector(0)) == bool 0, "instance", "bob", "job", ".*")
-    '';
+    query = scrapeUnavailable ''up{job="node",instance="bob"}'';
     summary = "Mimir has no fresh, successful node scrape from Bob.";
   })
   (alert {
@@ -387,7 +391,7 @@ in
         severity = "warning";
         duration = "5m";
         query = ''
-          (${unavailable "instance" ''up{job="minecraft",instance="${instance}"}''})
+          (${scrapeUnavailable ''up{job="minecraft",instance="${instance}"}''})
           * on () group_left() (${serviceState "minecraft-server-${instance}"} and on (instance) (${collectorHealthy "systemd"}))
         '';
         summary = "The ${instance} Minecraft service is active, but its metrics are unavailable.";
