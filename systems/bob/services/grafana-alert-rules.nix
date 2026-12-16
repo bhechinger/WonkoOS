@@ -394,7 +394,7 @@ in
       lib.concatMapStringsSep "\nor "
         (instance: ''
           (${scrapeUnavailable ''up{job="minecraft",instance="${instance}"}''})
-          * on () group_left() (${serviceState "minecraft-server-${instance}"} and on (instance) (${collectorHealthy "systemd"}))
+          and on () ((${serviceState "minecraft-server-${instance}"} == 1) and on (instance) (${collectorHealthy "systemd"}))
         '')
         [
           "pwppp"
