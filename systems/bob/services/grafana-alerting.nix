@@ -120,7 +120,7 @@ in
                     {{- end -}}
                   {{- end -}}
                   {{- if $$stale -}}[METRICS MISSING] {{ end -}}
-                  {{ template "default.title" . }}
+                  {{ template "default.title" . -}}
                 '';
               };
             }
