@@ -141,10 +141,11 @@ let
       or absent_over_time(${selector}[${scrapeWindow}])
     )
   '';
+  # Overlap minute evaluations by one scrape so remote-write batches can arrive late.
   scrapeUnavailable = selector: ''
     max by (instance) (
-      (max_over_time(${selector}[1m]) == bool 0)
-      or absent_over_time(${selector}[1m])
+      (max_over_time(${selector}[75s]) == bool 0)
+      or absent_over_time(${selector}[75s])
     )
   '';
   mountUsed = mount: ''
@@ -215,6 +216,10 @@ let
   ];
   serviceState =
     name: ''node_systemd_unit_state{job="node",instance="bob",state="active",name="${name}.service"}'';
+  minecraftOnBob = query: ''
+    label_replace(label_replace(${query}, "server", "$1", "instance", "(.+)"),
+      "instance", "bob", "server", ".+")
+  '';
   monitoredServices = lib.concatMapStringsSep "|" (name: "${name}[.]service") longRunningUnits;
   monitoredServiceState = ''node_systemd_unit_state{job="node",instance="bob",state="active",name=~"${monitoredServices}"}'';
   missingServiceState = lib.concatMapStringsSep " or " (
@@ -337,16 +342,14 @@ in
     title = "Minecraft world tick time is high";
     severity = "warning";
     duration = "10m";
-    query = ''
-      label_replace(label_replace(
-        (histogram_quantile(0.95, sum by (instance, name, le) (
-          ${freshRate ''mc_dimension_tick_seconds_bucket{job="minecraft"}''}
-        )) >= bool 0.05)
-        and on (instance, name) (sum by (instance, name) (
-          ${freshRate ''mc_dimension_tick_seconds_bucket{job="minecraft",le="+Inf"}''}
-        ) > 0)
-        and on (instance) (${freshScrapes ''up{job="minecraft"}''}),
-        "server", "$1", "instance", "(.+)"), "instance", "bob", "server", ".+")
+    query = minecraftOnBob ''
+      (histogram_quantile(0.95, sum by (instance, name, le) (
+        ${freshRate ''mc_dimension_tick_seconds_bucket{job="minecraft"}''}
+      )) >= bool 0.05)
+      and on (instance, name) (sum by (instance, name) (
+        ${freshRate ''mc_dimension_tick_seconds_bucket{job="minecraft",le="+Inf"}''}
+      ) > 0)
+      and on (instance) (${freshScrapes ''up{job="minecraft"}''})
     '';
     summary = "The p95 tick time for {{ $labels.name }} on {{ $labels.server }} is at least 50 ms.";
   })
@@ -382,28 +385,24 @@ in
     '';
     summary = "{{ $labels.name }} changed between active and inactive at least six times in ten minutes.";
   })
-]
-++
-  map
-    (
-      instance:
-      alert {
-        uid = "minecraft-${instance}-scrape";
-        title = "Minecraft metrics missing for ${instance}";
-        severity = "warning";
-        duration = "5m";
-        query = ''
+  (alert {
+    uid = "minecraft-scrape";
+    title = "Minecraft server metrics missing";
+    severity = "warning";
+    duration = "5m";
+    query = minecraftOnBob (
+      lib.concatMapStringsSep "\nor "
+        (instance: ''
           (${scrapeUnavailable ''up{job="minecraft",instance="${instance}"}''})
           * on () group_left() (${serviceState "minecraft-server-${instance}"} and on (instance) (${collectorHealthy "systemd"}))
-        '';
-        summary = "The ${instance} Minecraft service is active, but its metrics are unavailable.";
-      }
-    )
-    [
-      "pwppp"
-      "gigglesomething"
-    ]
-++ [
+        '')
+        [
+          "pwppp"
+          "gigglesomething"
+        ]
+    );
+    summary = "The {{ $labels.server }} Minecraft service is active, but its metrics are unavailable.";
+  })
   (tierAlert "node-cpu" "Node CPU or load pressure" [
     {
       signal = "CPU busy";
