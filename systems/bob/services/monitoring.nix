@@ -45,6 +45,8 @@ let
   ];
 in
 {
+  imports = [ ./grafana-alerting.nix ];
+
   sops.secrets = {
     grafana-admin-password = {
       sopsFile = ../secrets/grafana.sops;

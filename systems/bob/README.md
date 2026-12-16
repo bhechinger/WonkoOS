@@ -38,6 +38,22 @@ using STARTTLS. The Bridge certificate is trusted through
 themselves after the Bridge, so mail fetching does not depend on a container
 hostname.
 
+Grafana sends alerts through that same Bridge on `127.0.0.1:1025` with
+mandatory STARTTLS. Grafana reads the Bridge certificate as a systemd
+credential from `services/proton-bridge-ca.pem`. The Bridge login and the
+alert recipient are in `secrets/grafana-smtp.sops`. If the Bridge resets its
+generated credentials or certificate, update the encrypted login or the pinned
+public certificate accordingly. Use Grafana's **Bob email** contact point to
+test delivery after a change.
+
+`services/grafana-alert-rules.nix` defines the email rules and their hold
+times. The thresholds cover reachability, service and collector health,
+storage and backups, node resource pressure, Minecraft tick time, and GPU
+temperature. When a Restic job succeeds, its unit records the time under
+`/var/lib/node-exporter/textfile-collector`. The first run gets a full
+backup freshness window from the time monitoring is enabled. Grafana can
+report a Mimir outage while Bob and the Bridge are available.
+
 UniFi is the native NixOS service. Import controller state from a UniFi `.unf`
 backup through the setup UI at `https://bob.4amlunch.net:8443`; do not copy an
 old MongoDB data directory into `/var/lib/unifi`.

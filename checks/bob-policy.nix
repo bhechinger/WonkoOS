@@ -46,6 +46,7 @@ let
   cacheLatestNixpkgsTimer = deepthought.systemd.timers.cache-latest-nixpkgs;
   bind = config.services.bind;
   grafana = config.services.grafana;
+  grafanaRules = (lib.head grafana.provision.alerting.rules.settings.groups).rules;
   mimir = config.services.mimir.configuration;
   loki = config.services.loki.configuration;
   tempo = config.services.tempo.settings;
@@ -351,6 +352,38 @@ assert grafana.settings.server.http_addr == "127.0.0.1";
 assert grafana.settings.server.domain == "grafana.4amlunch.net";
 assert grafana.settings.security.cookie_secure;
 assert !grafana.settings."auth.anonymous".enabled;
+assert grafana.settings.smtp.host == "127.0.0.1:1025";
+assert grafana.settings.smtp.startTLS_policy == "MandatoryStartTLS";
+assert !grafana.settings.smtp.skip_verify;
+assert config.sops.secrets.grafana-smtp-password.owner == "grafana";
+assert lib.elem "protonmail-bridge.service" config.systemd.services.grafana.after;
+assert lib.all (rule: builtins.match "[A-Za-z0-9_-]{1,40}" rule.uid != null) grafanaRules;
+assert lib.all (rule: rule.notification_settings.receiver == "Bob email") grafanaRules;
+assert (lib.head grafana.provision.alerting.policies.settings.policies).receiver == "Bob email";
+assert (lib.findFirst (rule: rule.uid == "sierra-unreachable") { } grafanaRules).for == "5m";
+assert lib.all (uid: lib.any (rule: rule.uid == uid) grafanaRules) [
+  "sierra-unreachable"
+  "bob-node-metrics-missing"
+  "bob-service-inactive"
+  "bob-var-low-space"
+  "backup-metrics-missing"
+  "backup-stale"
+  "minecraft-world-slow-ticks"
+];
+assert lib.all
+  (
+    unit:
+    let
+      settings = config.systemd.services.${unit}.serviceConfig;
+    in
+    lib.hasInfix "/dev/null /var/lib/node-exporter/textfile-collector/restic-" settings.ExecStartPost
+    && lib.elem "-/var/lib/node-exporter/textfile-collector" settings.ReadWritePaths
+  )
+  [
+    "restic-backups-bob-services"
+    "restic-backups-minecraft"
+    "restic-copy-bob"
+  ];
 assert config.services.mimir.enable;
 assert mimir.server.http_listen_address == "127.0.0.1";
 assert mimir.server.http_listen_port == 9009;
