@@ -2,6 +2,7 @@
   imports = [
     ./attic.nix
     ./avahi.nix
+    ./bazarr.nix
     ./cloudflared.nix
     ./jackett.nix
     ./jellyfin.nix
