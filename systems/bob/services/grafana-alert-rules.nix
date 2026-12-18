@@ -170,6 +170,7 @@ let
   longRunningUnits = [
     "atticd"
     "avahi-daemon"
+    "bazarr"
     "bind"
     "nginx"
     "cloudflared-tunnel"

@@ -13,6 +13,7 @@ let
     "lan.4amlunch.net"
   ];
   bobServices = [
+    "bazarr"
     "bob"
     "cache"
     "gigglesomething"

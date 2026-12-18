@@ -77,6 +77,12 @@ in
       "bob.4amlunch.net" = tls // {
         root = "/var/www";
       };
+      "bazarr.4amlunch.net" = tls // {
+        locations."/" = {
+          proxyPass = "http://127.0.0.1:${toString config.services.bazarr.listenPort}";
+          proxyWebsockets = true;
+        };
+      };
       "grafana.4amlunch.net" = tls // {
         locations."/" = {
           proxyPass = "http://127.0.0.1:3000";
