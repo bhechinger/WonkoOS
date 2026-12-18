@@ -1,7 +1,38 @@
-{ config, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
-  services.bazarr.enable = true;
+  services.bazarr = {
+    enable = true;
+
+    # Backport the Nixpkgs update that fixes TVSubtitles until stable catches up.
+    package = lib.mkIf (lib.versionOlder pkgs.bazarr.version "1.6.3") (
+      (pkgs.bazarr.override {
+        buildNpmPackage =
+          args:
+          pkgs.buildNpmPackage (
+            args
+            // {
+              npmDepsHash = "sha256-4ilueICseCNoGqJMKhIv6PN827DddiN+Ct4BLxFY+MQ=";
+            }
+          );
+      }).overrideAttrs
+        (finalAttrs: {
+          version = "1.6.3";
+          src = pkgs.fetchFromGitHub {
+            owner = "morpheus65535";
+            repo = "bazarr";
+            tag = "v${finalAttrs.version}";
+            hash = "sha256-faD+Ps6FD+LrC2UkPwrnKhv3Puo9SA6vZ3pApre8ieM=";
+          };
+          patches = [ ];
+        })
+    );
+  };
 
   sops.secrets = {
     bazarr-htpasswd = {
