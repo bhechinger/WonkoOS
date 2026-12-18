@@ -342,6 +342,7 @@ in
         (bind (main "SHIFT + right") ''hl.dsp.window.move({ direction = "right" })'')
         (bind (main "SHIFT + up") ''hl.dsp.window.move({ direction = "up" })'')
         (bind (main "SHIFT + down") ''hl.dsp.window.move({ direction = "down" })'')
+        (bind (main "SHIFT + G") ''hl.dsp.window.move({ workspace = "special:games" })'')
         (bind (main "Z") ''hl.dsp.workspace.toggle_special("chat")'')
         (bind (main "A") ''hl.dsp.workspace.toggle_special("chat2")'')
         (bind (main "X") ''hl.dsp.workspace.toggle_special("audio")'')
