@@ -78,9 +78,12 @@ in
         root = "/var/www";
       };
       "bazarr.4amlunch.net" = tls // {
+        basicAuthFile = config.sops.secrets.bazarr-htpasswd.path;
         locations."/" = {
           proxyPass = "http://127.0.0.1:${toString config.services.bazarr.listenPort}";
-          proxyWebsockets = true;
+          extraConfig = ''
+            proxy_set_header Authorization "";
+          '';
         };
       };
       "grafana.4amlunch.net" = tls // {

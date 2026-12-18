@@ -28,7 +28,7 @@ runtime model.
 | Minecraft routers and Playit | Stateless; configuration is in this repository |
 | Murmur, Postfix, NFS, Tailscale, ZeroTier | Their standard NixOS state paths |
 
-Runtime credentials for Attic, Paperless, Tandoor, OmniGraph, Cloudflare
+Runtime credentials for Attic, Bazarr, Paperless, Tandoor, OmniGraph, Cloudflare
 Tunnel, Minecraft RCON and backups, Playit, Murmur, and ruTorrent are encrypted
 with SOPS in [`secrets/`](./secrets/) and materialized under `/run/secrets`. Do
 not recreate plaintext copies under `/home` or `/var/lib`.
@@ -79,8 +79,8 @@ TCP `8080` and UDP `1900`, `3478`, `5514`, and `10001`. Administration and all
 other application traffic use internal, Tailscale, or ZeroTier.
 
 Nginx serves Bob, Paperless, Tandoor, OmniGraph, Jackett, Jellyfin, Sonarr,
-Bazarr, and ruTorrent with the wildcard ACME certificate. It also serves the Minecraft
-server list and client packs at `https://minecraft.4amlunch.net`.
+Bazarr, and ruTorrent with the wildcard ACME certificate. It also serves the
+Minecraft server list and client packs at `https://minecraft.4amlunch.net`.
 Unknown HTTP hosts receive `444` and unknown TLS handshakes are rejected. The
 rTorrent XML-RPC listener is only reachable through its Unix socket and the
 loopback nginx endpoint.
@@ -99,10 +99,17 @@ through `/dev/dri/renderD128`; Jellyfin state is included in the hourly `/var`
 backup.
 
 Bazarr is available at `https://bazarr.4amlunch.net` on the private networks.
-Enable authentication in Bazarr, then connect it to Sonarr at `127.0.0.1:8989`
-using the API key from Sonarr's **Settings → General**. Both services use
-`/nfs/Plex`, so leave path mappings empty. Configure subtitle providers and
-language profiles in Bazarr. Its state is included in the hourly `/var` backup.
+Sign in as `bazarr` with the password in `secrets/bazarr.sops`. From the
+repository root on Deepthought, retrieve it with the following command.
+
+```sh
+sops decrypt --extract '["password"]' systems/bob/secrets/bazarr.sops
+```
+
+In Bazarr, connect to Sonarr at `127.0.0.1:8989` using the API key from Sonarr's
+**Settings → General**. Both services use `/nfs/Plex`, so leave path mappings
+empty. Configure subtitle providers and language profiles in Bazarr. Its state
+is included in the hourly `/var` backup.
 
 OmniGraph serves `projects` for work under `~/projects`, catch-all `misc`,
 company-specific `gevulot`, Nix-specific `nix`, explicitly cross-scope
@@ -284,8 +291,8 @@ service snapshot includes its complete cluster root. Keep that root intact for
 restore and upgrade rollback; a single graph export is not a full backup.
 
 Bazarr, Jackett, Sonarr, rTorrent, and Plex keep separate service accounts.
-Basket's NFS host entries for Bob on both `Plex` and `Torrents` use **Squash all users**
-and map to the dedicated QNAP user `bob-nfs` and group `bob-media`. Those
+Basket's NFS host entries for Bob on both `Plex` and `Torrents` use **Squash all
+users** and map to the dedicated QNAP user `bob-nfs` and group `bob-media`. Those
 identities have access only to the two media shares. This lets the services
 share NFS data without sharing their local Unix identities or using QNAP's
 generic anonymous account. NFS exports of the Paperless consume/export
@@ -378,7 +385,7 @@ systemctl status nginx postgresql matrix-synapse paperless-web paperless-task-qu
 findmnt /nfs/Restic /nfs/NixCache /nfs/Plex /nfs/Torrents
 ss -ltnup
 curl --fail https://jellyfin.4amlunch.net/health
-curl --fail https://bazarr.4amlunch.net/
+curl --fail --user bazarr https://bazarr.4amlunch.net/
 curl --fail https://omnigraph.4amlunch.net/healthz
 curl --fail https://4amlunch.net/.well-known/matrix/client
 curl --fail https://4amlunch.net/.well-known/matrix/server
