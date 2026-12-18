@@ -99,11 +99,10 @@ through `/dev/dri/renderD128`; Jellyfin state is included in the hourly `/var`
 backup.
 
 Bazarr is available at `https://bazarr.4amlunch.net` on the private networks.
-Sign in as `bazarr` with the password in `secrets/bazarr.sops`. From the
-repository root on Deepthought, retrieve it with the following command.
+Sign in as `bazarr`. After deployment, retrieve the password on Bob.
 
 ```sh
-sops decrypt --extract '["password"]' systems/bob/secrets/bazarr.sops
+sudo cat /run/secrets/bazarr-password
 ```
 
 In Bazarr, connect to Sonarr at `127.0.0.1:8989` using the API key from Sonarr's
