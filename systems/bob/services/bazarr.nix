@@ -52,6 +52,7 @@
   };
 
   systemd.services.bazarr = {
+    environment.DYNACONF_GENERAL__ALLOWED_HOSTS = builtins.toJSON [ "bazarr.4amlunch.net" ];
     environment.DYNACONF_GENERAL__IP = "127.0.0.1";
     unitConfig.RequiresMountsFor = [ "/nfs/Plex" ];
   };

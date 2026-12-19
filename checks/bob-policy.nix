@@ -64,7 +64,8 @@ let
   tandoorNginx = config.services.nginx.virtualHosts."recipes.4amlunch.net";
   bazarr = config.services.bazarr;
   bazarrService = config.systemd.services.bazarr;
-  bazarrNginx = config.services.nginx.virtualHosts."bazarr.4amlunch.net";
+  bazarrHost = "bazarr.4amlunch.net";
+  bazarrNginx = config.services.nginx.virtualHosts.${bazarrHost};
   omnigraphService = config.systemd.services.omnigraph;
   omnigraphNginx = config.services.nginx.virtualHosts."omnigraph.4amlunch.net";
   jellyfin = config.services.jellyfin;
@@ -176,6 +177,8 @@ assert jellyfinNginx.locations."/".proxyWebsockets;
 assert lib.hasInfix "access_log off;" jellyfinNginx.extraConfig;
 assert lib.hasInfix "proxy_buffering off;" jellyfinNginx.extraConfig;
 assert bazarr.enable && !bazarr.openFirewall;
+assert
+  builtins.fromJSON bazarrService.environment.DYNACONF_GENERAL__ALLOWED_HOSTS == [ bazarrHost ];
 assert bazarrService.environment.DYNACONF_GENERAL__IP == "127.0.0.1";
 assert lib.elem "/nfs/Plex" bazarrService.unitConfig.RequiresMountsFor;
 assert bazarrNginx.onlySSL;
